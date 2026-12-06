@@ -1,20 +1,17 @@
-# ADAT · CRM sur mesure premium en marque blanche
+# ADAT
 
-- `/` : landing page (`index.html`, images dans `assets/`, `robots.txt`, `sitemap.xml`).
-- `/app/` : le master CRM-OS en marque blanche (`app/index.html`, fichier unique, aucune dépendance hormis Google Fonts). Codes PIN de démo : 1111, 2222, 3333, 4444.
-- `/demos/immobilier/`, `/demos/amane/`, `/demos/supercar/` : trois déclinaisons clientes générées à partir du master.
+CRM sur mesure en marque blanche, conçu comme un système d'exploitation.
 
-## Déclinaisons clientes
+## Structure
+- `src/` : landing « le site est l'OS » (Next.js 16, App Router). Tokens de design dans `src/design/tokens.ts`, données de secteur dans `src/data/`, état de l'OS dans `src/store/os.ts`, moteur de scroll dans `src/engine/`.
+- `public/app/` : le CRM master en marque blanche, servi tel quel sur `/app`.
+- `public/demos/` : les déclinaisons clientes (Vauclair, Amane, Fulmine), régénérées par `npm run demos` après chaque changement du master ou d'un préréglage.
 
-Une déclinaison = le master + un préréglage `demos/presets/<nom>.js` (`window.ADAT_PRESET`) : clé de stockage, titre, polices, CSS de marque, équipe, fonds d'écran, données de départ (`seed`), modules installés et leurs données (`after`). Le master lit ce préréglage s'il existe, sinon il reste neutre.
+## Commandes
+- `npm run dev` : serveur de développement
+- `npm run build` : build de production (Vercel le lance à chaque push)
+- `npm run typecheck`
 
-Après toute modification du master ou d'un préréglage :
-
-```
-node scripts/build-demos.mjs
-```
-
-Données enregistrées dans le navigateur (localStorage et IndexedDB). À brancher : serveur, plateforme agréée de facturation électronique, API WhatsApp Business, envoi d'e-mails.
-
-## Landing
-`index.html` utilise GSAP 3.12.5, ScrollTrigger et Lenis 1.1.13, hébergés dans `vendor/` (aucun CDN). Les animations sont coupées en mouvement réduit, et les épinglages sous 900 px.
+## Variables d'environnement (Vercel)
+- `RESEND_API_KEY` et `CONTACT_TO` : envoi des demandes de démo. Sans elles, le formulaire affiche que l'envoi n'est pas encore branché.
+- `CONTACT_FROM` (facultative) : expéditeur, sur un domaine vérifié chez Resend.
