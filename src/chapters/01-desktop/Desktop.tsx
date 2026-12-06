@@ -11,6 +11,7 @@ import { moduleById } from '@/data/modules'
 import { onProgress, pointer, progress } from '@/engine/progress'
 import { click, whoosh } from '@/engine/audio'
 import { prefersReducedMotion } from '@/engine/quality'
+import { Phone } from './Phone'
 
 gsap.registerPlugin(Draggable, InertiaPlugin)
 
@@ -33,7 +34,7 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 
-function PipelineBody({ s }: { s: Sector }) {
+export function PipelineBody({ s }: { s: Sector }) {
   return (
     <div className="dw-cols">
       {s.stages.map((st, i) => {
@@ -55,7 +56,7 @@ function PipelineBody({ s }: { s: Sector }) {
   )
 }
 
-function AgendaBody({ s }: { s: Sector }) {
+export function AgendaBody({ s }: { s: Sector }) {
   const d = new Date()
   const day = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(d)
   return (
@@ -73,7 +74,7 @@ function AgendaBody({ s }: { s: Sector }) {
   )
 }
 
-function MessagesBody({ s }: { s: Sector }) {
+export function MessagesBody({ s }: { s: Sector }) {
   const msgs = s.deals.slice(0, 3).map((d, i) => ({
     ch: i === 1 ? 'E-mail' : 'WhatsApp',
     from: d.client,
@@ -93,7 +94,7 @@ function MessagesBody({ s }: { s: Sector }) {
   )
 }
 
-function KpiBody({ s }: { s: Sector }) {
+export function KpiBody({ s }: { s: Sector }) {
   const bars = [42, 55, 48, 63, 71, 66, 82]
   return (
     <div className="dw-kpi">
@@ -123,7 +124,11 @@ export function Desktop({ label, title, lead }: { label?: ReactNode; title: Reac
   const company = useOS((s) => s.company)
   const modules = useOS((s) => s.modules)
   const [ready, setReady] = useState(false)
-  useEffect(() => setReady(true), [])
+  const [phone, setPhone] = useState(false)
+  useEffect(() => {
+    setReady(true)
+    setPhone(window.matchMedia('(max-width: 860px)').matches)
+  }, [])
   const s = sectorById(ready ? sectorId : 'generic')
 
   const bringToFront = (id: WinId) => {
@@ -295,6 +300,19 @@ export function Desktop({ label, title, lead }: { label?: ReactNode; title: Reac
     agenda: <AgendaBody s={s} />,
     messages: <MessagesBody s={s} />,
     kpi: <KpiBody s={s} />,
+  }
+
+  if (phone) {
+    return (
+      <div className="desk is-phone">
+        <div className="desk-stage">
+          <div className="desk-label">{label}</div>
+          <h1 id="t-desk" className="desk-title">{title}</h1>
+          <div className="desk-lead">{lead}</div>
+          <Phone s={s} name={osName(company)} modules={modules} />
+        </div>
+      </div>
+    )
   }
 
   return (

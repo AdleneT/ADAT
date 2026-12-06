@@ -93,7 +93,8 @@ export function Chapters() {
 
       <section className="chap chap-exec" data-track="installer" id="installer" aria-labelledby="t-exec">
         <Label id="installer" />
-        <h2 id="t-exec" className="title">Installer <OSName />.</h2>
+        <h2 id="t-exec" className="exec-title">Installer <span className="exec-os"><OSName /></span>.</h2>
+        <p className="lead exec-lead">Une démonstration de 30 minutes sur votre activité, avec les modules que vous avez choisis. Sans engagement.</p>
         <InstallForm />
       </section>
     </>

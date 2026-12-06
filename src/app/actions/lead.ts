@@ -11,26 +11,31 @@ const Lead = z.object({
   company: z.string().trim().max(32).optional().default(''),
   sector: z.string().trim().max(32).optional().default(''),
   modules: z.string().trim().max(400).optional().default(''),
-  website: z.string().max(0).optional().default(''), // pot de miel anti-robots
+  website: z.string().max(200).optional().default(''), // pot de miel anti-robots : rempli = robot, réponse neutre
 })
 
 export interface LeadResult {
   ok: boolean
   message: string
+  values?: { name: string; email: string; team: string; message: string }
   errors?: Partial<Record<'name' | 'email' | 'team', string>>
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c)
 
 export async function sendLead(_prev: LeadResult | null, form: FormData): Promise<LeadResult> {
-  const parsed = Lead.safeParse(Object.fromEntries(form))
+  const raw = Object.fromEntries(form)
+  const str = (k: string) => (typeof raw[k] === 'string' ? (raw[k] as string).slice(0, 2000) : '')
+  // Renvoyées au formulaire pour qu'une erreur ne vide pas les champs (React réinitialise le formulaire après l'action).
+  const values = { name: str('name'), email: str('email'), team: str('team'), message: str('message') }
+  const parsed = Lead.safeParse(raw)
   if (!parsed.success) {
     const errors: LeadResult['errors'] = {}
     for (const i of parsed.error.issues) {
       const k = i.path[0]
       if (k === 'name' || k === 'email' || k === 'team') errors[k] ??= i.message
     }
-    return { ok: false, message: 'Vérifiez les champs signalés.', errors }
+    return { ok: false, message: 'Vérifiez les champs signalés.', errors, values }
   }
   const d = parsed.data
   if (d.website) return { ok: true, message: 'Demande reçue.' }
@@ -38,7 +43,7 @@ export async function sendLead(_prev: LeadResult | null, form: FormData): Promis
   const key = process.env.RESEND_API_KEY
   const to = process.env.CONTACT_TO
   if (!key || !to) {
-    return { ok: false, message: 'La prise de contact en ligne arrive très bientôt. L’envoi n’est pas encore branché.' }
+    return { ok: false, message: 'La prise de contact en ligne arrive très bientôt. L’envoi n’est pas encore branché.', values }
   }
 
   const os = `${d.company || 'ADAT'} OS`
@@ -63,6 +68,6 @@ export async function sendLead(_prev: LeadResult | null, form: FormData): Promis
     if (error) throw new Error(error.message)
     return { ok: true, message: `${os} est en file d’installation. Nous revenons vers vous sous 24 h ouvrées.` }
   } catch {
-    return { ok: false, message: 'L’envoi a échoué. Réessayez dans un instant.' }
+    return { ok: false, message: 'L’envoi a échoué. Réessayez dans un instant.', values }
   }
 }
