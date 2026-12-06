@@ -3,6 +3,7 @@
 import { CHAPTERS, pad2 } from '@/data/chapters'
 import { OSName } from '@/os/OSName'
 import { Desktop } from '@/chapters/01-desktop/Desktop'
+import { Chaos } from '@/chapters/02-chaos/Chaos'
 import { ModuleShelf } from '@/os/ModuleShelf'
 import { InstallForm } from '@/os/InstallForm'
 
@@ -18,15 +19,6 @@ function Label({ id }: { id: string }) {
     </p>
   )
 }
-
-const CHAOS = [
-  { k: 'mail', t: 'Re: Re: TR: devis v3 final (2)', s: 'Boîte mail' },
-  { k: 'xls', t: 'suivi_clients_2026_VRAI.xlsx', s: 'Tableur' },
-  { k: 'note', t: 'Rappeler M. Arnaud avant jeudi', s: 'Post-it' },
-  { k: 'wa', t: 'Vous avez reçu le devis ?', s: 'WhatsApp' },
-  { k: 'inv', t: 'Facture F-2026-118 impayée', s: 'Comptabilité' },
-  { k: 'cal', t: 'RDV chantier ? (à confirmer)', s: 'Agenda' },
-]
 
 const STEPS = [
   { cmd: 'audit.run', title: 'Audit de vos process', time: '1 semaine', out: 'Cartographie de vos ventes, documents et outils actuels' },
@@ -61,28 +53,8 @@ export function Chapters() {
         />
       </section>
 
-      <section className="chap chap-chaos" data-track="chaos" id="chaos" aria-labelledby="t-chaos">
-        <Label id="chaos" />
-        <h2 id="t-chaos" className="title">Vos outils éparpillés. <span className="ink-mute">Un seul système.</span></h2>
-        <div className="chaos-grid">
-          <ul className="chaos-pile" aria-label="Aujourd’hui">
-            {CHAOS.map((c) => (
-              <li key={c.k} className={`chaos-obj obj-${c.k}`}>
-                <small className="mono-caps">{c.s}</small>
-                <span>{c.t}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="chaos-arrow mono-caps" aria-hidden="true">→</div>
-          <div className="chaos-sys">
-            <p className="mono-caps">Dans votre OS</p>
-            <ul>
-              <li><b>Un dossier par client</b> qui se remplit tout seul : mails, devis, factures, messages.</li>
-              <li><b>Un pipeline</b> où chaque affaire a une étape, un montant, une prochaine action.</li>
-              <li><b>Des relances automatiques</b> pour les devis sans réponse et les factures en retard.</li>
-            </ul>
-          </div>
-        </div>
+      <section className="chap-wrap" data-track="chaos" id="chaos" aria-labelledby="t-chaos">
+        <Chaos label={<Label id="chaos" />} title={<>Vos outils éparpillés. <span className="ink-mute">Un seul système.</span></>} />
       </section>
 
       <section className="chap chap-conf" data-track="sur-mesure" id="sur-mesure" aria-labelledby="t-conf">
