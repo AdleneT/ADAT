@@ -15,3 +15,6 @@ node scripts/build-demos.mjs
 ```
 
 Données enregistrées dans le navigateur (localStorage et IndexedDB). À brancher : serveur, plateforme agréée de facturation électronique, API WhatsApp Business, envoi d'e-mails.
+
+## Landing
+`index.html` utilise GSAP 3.12.5, ScrollTrigger et Lenis 1.1.13, hébergés dans `vendor/` (aucun CDN). Les animations sont coupées en mouvement réduit, et les épinglages sous 900 px.
