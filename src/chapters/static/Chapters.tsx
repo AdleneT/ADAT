@@ -4,7 +4,7 @@ import { CHAPTERS, pad2 } from '@/data/chapters'
 import { OSName } from '@/os/OSName'
 import { Desktop } from '@/chapters/01-desktop/Desktop'
 import { Chaos } from '@/chapters/02-chaos/Chaos'
-import { ModuleShelf } from '@/os/ModuleShelf'
+import { Configurator } from '@/chapters/03-config/Configurator'
 import { InstallForm } from '@/os/InstallForm'
 
 const ch = (id: string) => CHAPTERS.find((c) => c.id === id)!
@@ -57,11 +57,12 @@ export function Chapters() {
         <Chaos label={<Label id="chaos" />} title={<>Vos outils éparpillés. <span className="ink-mute">Un seul système.</span></>} />
       </section>
 
-      <section className="chap chap-conf" data-track="sur-mesure" id="sur-mesure" aria-labelledby="t-conf">
-        <Label id="sur-mesure" />
-        <h2 id="t-conf" className="title">Pas un logiciel standard. <span className="ink-mute">Le vôtre.</span></h2>
-        <p className="lead">Choisissez les modules de <OSName />. Nous développons ceux qui vous manquent.</p>
-        <ModuleShelf />
+      <section className="chap-wrap" data-track="sur-mesure" id="sur-mesure" aria-labelledby="t-conf">
+        <Configurator
+          label={<Label id="sur-mesure" />}
+          title={<>Pas un logiciel standard. <span className="ink-mute">Le vôtre.</span></>}
+          lead={<p className="lead">Composez <OSName /> : glissez les modules dans votre bureau. Il vous manque une fonction ? Nous la développons.</p>}
+        />
       </section>
 
       <section className="chap chap-core" data-track="noyau" id="noyau" aria-labelledby="t-core">
