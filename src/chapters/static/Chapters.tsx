@@ -5,6 +5,7 @@ import { OSName } from '@/os/OSName'
 import { Desktop } from '@/chapters/01-desktop/Desktop'
 import { Chaos } from '@/chapters/02-chaos/Chaos'
 import { Core } from '@/chapters/04-core/Core'
+import { Install } from '@/chapters/05-install/Install'
 import { Configurator } from '@/chapters/03-config/Configurator'
 import { InstallForm } from '@/os/InstallForm'
 
@@ -80,32 +81,14 @@ export function Chapters() {
         />
       </section>
 
-      <section className="chap chap-inst" data-track="installation" id="installation" aria-labelledby="t-inst">
-        <Label id="installation" />
-        <h2 id="t-inst" className="title">Installé avec vous, <span className="ink-mute">en 3 à 8 semaines.</span></h2>
-        <ol className="term">
-          {STEPS.map((s, i) => (
-            <li key={s.cmd}>
-              <code className="mono">&gt; {s.cmd}</code>
-              <b>{s.title}</b>
-              <span className="mono-caps term-time">{s.time}</span>
-              <span className="term-out">{s.out}</span>
-              <span className="mono-caps term-n">{pad2(i + 1)}/04</span>
-            </li>
-          ))}
-        </ol>
-        <p className="mono-caps chap-note">Durées indicatives, ajustées pendant l’audit.</p>
-        <div className="plans" aria-label="Licences">
-          {PLANS.map((p) => (
-            <article key={p.name} className={`plan${p.hl ? ' is-hl' : ''}`}>
-              <p className="mono-caps">Licence</p>
-              <h3>{p.name}</h3>
-              <p className="plan-month"><b>{p.month}</b> <span className="mono-caps">HT / mois</span></p>
-              <p className="mono-caps plan-setup">Mise en service {p.setup} HT</p>
-              <p className="plan-for">{p.for}</p>
-            </article>
-          ))}
-        </div>
+      <section className="chap-wrap" data-track="installation" id="installation" aria-labelledby="t-inst">
+        <Install
+          label={<Label id="installation" />}
+          title={<>Installé avec vous, <span className="ink-mute">en 3 à 8 semaines.</span></>}
+          note="Durées indicatives, ajustées pendant l’audit."
+          steps={STEPS}
+          plans={PLANS}
+        />
       </section>
 
       <section className="chap chap-exec" data-track="installer" id="installer" aria-labelledby="t-exec">

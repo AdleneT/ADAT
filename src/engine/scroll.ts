@@ -25,7 +25,8 @@ export function startScroll(reduced: boolean): () => void {
   // ce qui colle aux scènes épinglées en sticky) et le chapitre actif (piste au milieu de l'écran).
   const triggers = CHAPTERS.filter((c) => c.n > 0).flatMap((c) => [
     ScrollTrigger.create({
-      trigger: `[data-track="${c.id}"]`,
+      // Une piste peut désigner sa partie épinglée (data-pin) quand du contenu suit la scène.
+      trigger: document.querySelector(`[data-pin="${c.id}"]`) ?? `[data-track="${c.id}"]`,
       start: 'top top',
       end: 'bottom bottom',
       onUpdate: (s) => setProgress(c.id, s.progress),

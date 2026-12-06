@@ -543,3 +543,54 @@ html.is-shaking .scene { animation: shake .42s var(--e-mech); }
   .core-track.is-mobile .core-copy .integrations { order: 5; }
   .core-track.is-mobile .core-sheet { position: relative; inset: auto; width: auto; margin: 0 var(--gutter); order: 3; opacity: 1; }
 }
+
+/* ── 05 · Installation ─────────────────────────── */
+.inst-track { position: relative; height: 250vh; }
+.inst-stage { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 48px; align-items: center; padding: calc(var(--bar) + 26px) var(--gutter) 40px; }
+.inst-head .chap-label { margin-bottom: 22px; }
+.inst-head .title { font-size: clamp(42px, 4.6vw, 88px); }
+.term-win { border: 1px solid var(--ink); border-radius: 12px; background: var(--kernel); color: var(--kernel-ink); overflow: hidden; }
+.term-tb { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-bottom: 1px solid rgba(236, 234, 228, .14); color: rgba(236, 234, 228, .6); }
+.term-tb .dw-dot { border-color: rgba(236, 234, 228, .5); }
+.term-tb .dw-dot.is-close { border-color: var(--signal); }
+.term-tb > span:first-of-type { margin-left: 10px; color: var(--kernel-ink); }
+.term-tb-r { margin-left: auto; }
+.term-list { list-style: none; margin: 0; padding: 6px 18px; }
+.ti { --s: 0; display: grid; gap: 7px; padding: 14px 0; border-bottom: 1px dashed rgba(236, 234, 228, .14); }
+.ti-cmd { color: var(--kernel-ink); font-size: 13px; }
+.ti-ps { color: var(--signal); }
+.ti-row { display: grid; grid-template-columns: minmax(0, 1fr) 54px 92px; gap: 12px; align-items: center; }
+.ti-bar { position: relative; height: 10px; border: 1px solid rgba(236, 234, 228, .3); border-radius: 2px; overflow: hidden; background-image: repeating-linear-gradient(90deg, transparent 0 6px, rgba(236, 234, 228, .06) 6px 7px); }
+.ti-bar i { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(var(--s)); background: repeating-linear-gradient(90deg, var(--kernel-ink) 0 6px, transparent 6px 7px); }
+.ti[data-state='ok'] .ti-bar i { background: repeating-linear-gradient(90deg, var(--signal) 0 6px, transparent 6px 7px); }
+.ti-pct { text-align: right; font-variant-numeric: tabular-nums; color: rgba(236, 234, 228, .75); }
+.ti-state { text-align: right; color: rgba(236, 234, 228, .45); }
+.ti[data-state='run'] .ti-state { color: var(--kernel-ink); }
+.ti[data-state='ok'] .ti-state { color: var(--signal); }
+.ti-meta { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.ti-meta b { font-weight: 500; font-size: 18px; letter-spacing: -0.015em; }
+.ti-time { color: rgba(236, 234, 228, .6); }
+.ti-out { margin: 0; color: rgba(236, 234, 228, .6); font-size: 12.5px; }
+.ti[data-state='ok'] .ti-out { color: var(--kernel-ink); }
+.term-foot { display: grid; gap: 10px; padding: 14px 18px 16px; }
+.term-weeks { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; color: rgba(236, 234, 228, .6); }
+.term-weeks b { color: var(--kernel-ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+.term-rail { position: relative; height: 1px; background: rgba(236, 234, 228, .25); }
+.term-cur { position: absolute; top: -4px; width: 9px; height: 9px; margin-left: -4px; background: var(--signal); }
+.term-done { margin: 0; color: rgba(236, 234, 228, .35); font-size: 13px; transition: color .3s; }
+.term-done[data-on='1'] { color: var(--signal); }
+.plans-wrap { padding: 24px var(--gutter) clamp(80px, 12vh, 140px); }
+.plans-k { margin: 0; color: var(--graphite); }
+.plans-k span { color: var(--ink); }
+.plans-wrap .plans { margin-top: 18px; }
+@media (max-width: 1100px) {
+  .inst-stage { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 24px; }
+  .inst-head .title { margin-bottom: 8px; }
+}
+@media (max-width: 860px) {
+  .inst-track { height: auto; }
+  .inst-stage { position: relative; height: auto; padding: calc(var(--bar) + 48px) var(--gutter) 24px; }
+  .ti-row { grid-template-columns: minmax(0, 1fr) 46px 78px; gap: 8px; }
+  .ti-cmd { font-size: 11.5px; overflow-wrap: anywhere; }
+  .term-tb-r { display: none; }
+}
