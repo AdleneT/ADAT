@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /demos/
+
+Sitemap: https://adat-black.vercel.app/sitemap.xml

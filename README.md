@@ -1,8 +1,17 @@
-# ADAT — Master CRM-OS
+# ADAT · CRM sur mesure premium en marque blanche
 
-CRM marque blanche conçu comme un système d'exploitation (bureau, dossiers, fenêtres, dock), à personnaliser pour chaque client.
+- `/` : landing page (`index.html`, images dans `assets/`, `robots.txt`, `sitemap.xml`).
+- `/app/` : le master CRM-OS en marque blanche (`app/index.html`, fichier unique, aucune dépendance hormis Google Fonts). Codes PIN de démo : 1111, 2222, 3333, 4444.
+- `/demos/immobilier/`, `/demos/amane/`, `/demos/location/` : trois déclinaisons clientes générées à partir du master.
 
-- Fichier unique : `index.html` (aucune dépendance hormis Google Fonts). Ouvrir dans un navigateur.
-- Données enregistrées dans le navigateur (localStorage et IndexedDB). Codes PIN de démo : 1111, 2222, 3333, 4444.
-- Modules : contacts, pipeline, tâches, devis et factures électroniques (Factur-X), agenda, messages clients (WhatsApp et e-mail), App Store avec 16 modules.
-- À brancher : serveur, plateforme agréée de facturation électronique, API WhatsApp Business, envoi d'e-mails.
+## Déclinaisons clientes
+
+Une déclinaison = le master + un préréglage `demos/presets/<nom>.js` (`window.ADAT_PRESET`) : clé de stockage, titre, polices, CSS de marque, équipe, fonds d'écran, données de départ (`seed`), modules installés et leurs données (`after`). Le master lit ce préréglage s'il existe, sinon il reste neutre.
+
+Après toute modification du master ou d'un préréglage :
+
+```
+node scripts/build-demos.mjs
+```
+
+Données enregistrées dans le navigateur (localStorage et IndexedDB). À brancher : serveur, plateforme agréée de facturation électronique, API WhatsApp Business, envoi d'e-mails.
