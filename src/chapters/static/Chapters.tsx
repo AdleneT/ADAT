@@ -6,6 +6,7 @@ import { Desktop } from '@/chapters/01-desktop/Desktop'
 import { Chaos } from '@/chapters/02-chaos/Chaos'
 import { Core } from '@/chapters/04-core/Core'
 import { Install } from '@/chapters/05-install/Install'
+import { Realisations } from '@/chapters/03-config/Realisations'
 import { Configurator } from '@/chapters/03-config/Configurator'
 import { InstallForm } from '@/os/InstallForm'
 
@@ -65,6 +66,7 @@ export function Chapters() {
           title={<>Pas un logiciel standard. <span className="ink-mute">Le vôtre.</span></>}
           lead={<p className="lead">Composez <OSName /> : glissez les modules dans votre bureau. Il vous manque une fonction ? Nous la développons.</p>}
         />
+        <Realisations />
       </section>
 
       <section className="chap-wrap chap-wrap-core" data-track="noyau" id="noyau" aria-labelledby="t-core">

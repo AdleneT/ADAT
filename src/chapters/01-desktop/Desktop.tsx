@@ -1,6 +1,6 @@
 'use client'
 // 01 · DESKTOP — un vrai bureau : 4 fenêtres déplaçables avec inertie, redimensionnables, focus et z-index,
-// un dock, le titre monumental derrière en parallaxe. Au scroll, la caméra plonge dans la fenêtre Pipeline.
+// un dock, le titre monumental derrière en parallaxe.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import gsap from 'gsap'
 import { Draggable } from 'gsap/Draggable'
@@ -9,7 +9,7 @@ import { useOS, osName } from '@/store/os'
 import { sectorById, formatKpi, type Sector } from '@/data/sectors'
 import { moduleById } from '@/data/modules'
 import { onProgress, pointer, progress } from '@/engine/progress'
-import { click, whoosh } from '@/engine/audio'
+import { click } from '@/engine/audio'
 import { prefersReducedMotion } from '@/engine/quality'
 import { Phone } from './Phone'
 
@@ -30,8 +30,6 @@ const TITLES: Record<WinId, string> = { pipeline: 'Pipeline', agenda: 'Agenda', 
 const MIN = { w: 240, h: 160 }
 
 const eur = (n: number) => `${new Intl.NumberFormat('fr-FR').format(n)} €`
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 
 export function PipelineBody({ s }: { s: Sector }) {
@@ -203,17 +201,13 @@ export function Desktop({ label, title, lead }: { label?: ReactNode; title: Reac
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Parallaxe du titre au pointeur + plongée dans la fenêtre Pipeline au scroll.
+  // Parallaxe du titre et des fenêtres au pointeur.
   useEffect(() => {
     const st = stage.current
     const tt = titleRef.current
     if (!st || !tt) return
     const desk = window.matchMedia('(min-width: 861px)').matches
     if (!desk || prefersReducedMotion()) return
-    let snap: { x: number; y: number; w: number; h: number; left: number; top: number } | null = null
-    let diving = false
-    const others: WinId[] = ['agenda', 'messages', 'kpi']
-
     // Rien à calculer quand la scène est hors de l'écran.
     let visible = true
     const io = new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting })
@@ -221,11 +215,8 @@ export function Desktop({ label, title, lead }: { label?: ReactNode; title: Reac
     const render = () => {
       if (!visible) return
       const p = progress['desktop'] ?? 0
-      const W = st.clientWidth
-      const H = st.clientHeight
-      // Titre : parallaxe au pointeur, recule pendant la plongée.
-      const q = ease(clamp((p - 0.3) / 0.6))
-      gsap.set(tt, { x: pointer.nx * -30, y: pointer.ny * -18 - p * 60, scale: 1 + q * 0.25, opacity: 1 - q })
+      // Titre : parallaxe au pointeur et léger recul au défilement.
+      gsap.set(tt, { x: pointer.nx * -30, y: pointer.ny * -18 - p * 40 })
       ORDER.forEach((id, i) => {
         const el = wins.current[id]
         if (!el || el.classList.contains('is-dragging')) return
@@ -233,43 +224,6 @@ export function Desktop({ label, title, lead }: { label?: ReactNode; title: Reac
         el.style.setProperty('--px', `${pointer.nx * depth}px`)
         el.style.setProperty('--py', `${pointer.ny * depth}px`)
       })
-      const pipe = wins.current.pipeline
-      if (!pipe) return
-      if (q > 0 && !snap) {
-        snap = { x: gsap.getProperty(pipe, 'x') as number, y: gsap.getProperty(pipe, 'y') as number, w: pipe.offsetWidth, h: pipe.offsetHeight, left: pipe.offsetLeft, top: pipe.offsetTop }
-        Draggable.get(pipe)?.disable()
-        others.forEach((id) => wins.current[id] && Draggable.get(wins.current[id]!)?.disable())
-      }
-      if (q > 0.02 && !diving) {
-        diving = true
-        whoosh()
-      }
-      if (q <= 0.02) diving = false
-      if (snap) {
-        gsap.set(pipe, {
-          x: lerp(snap.x, -snap.left, q),
-          y: lerp(snap.y, -snap.top, q),
-          width: lerp(snap.w, W, q),
-          height: lerp(snap.h, H, q),
-          borderRadius: lerp(10, 0, q),
-          zIndex: 50,
-        })
-        others.forEach((id) => {
-          const el = wins.current[id]
-          if (!el) return
-          const cx = el.offsetLeft + el.offsetWidth / 2 - W / 2
-          const cy = el.offsetTop + el.offsetHeight / 2 - H / 2
-          gsap.set(el, { xPercent: 0, '--dx': `${cx * q * 1.4}px`, '--dy': `${cy * q * 1.4}px`, opacity: 1 - q, scale: 1 - q * 0.15 })
-        })
-        if (dock.current) gsap.set(dock.current, { y: q * 120, opacity: 1 - q })
-        st.dataset.dive = q > 0.98 ? 'in' : q > 0 ? 'diving' : ''
-        if (q === 0) {
-          gsap.set(pipe, { x: snap.x, y: snap.y, width: snap.w, height: snap.h, borderRadius: 10, zIndex: zs.current.pipeline })
-          Draggable.get(pipe)?.enable()
-          others.forEach((id) => wins.current[id] && Draggable.get(wins.current[id]!)?.enable())
-          snap = null
-        }
-      }
     }
     const off = onProgress((id) => id === 'desktop' && render())
     gsap.ticker.add(render)
@@ -347,7 +301,7 @@ export function Desktop({ label, title, lead }: { label?: ReactNode; title: Reac
             </span>
           ))}
         </nav>
-        <p className="desk-hint mono-caps" aria-hidden="true">Déplacez les fenêtres · défilez pour entrer</p>
+        <p className="desk-hint mono-caps" aria-hidden="true">Déplacez les fenêtres · redimensionnez par le coin</p>
         {/* Version téléphone : rendue aussi côté serveur, affichée par CSS sous 861 px (pas de saut de mise en page). */}
         <Phone s={s} name={osName(ready ? company : '')} modules={ready ? modules : s.modules} />
       </div>
