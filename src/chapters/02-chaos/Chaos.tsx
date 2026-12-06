@@ -91,7 +91,7 @@ export function Chaos({ label, title }: { label: ReactNode; title: ReactNode }) 
       if (dead) return
       const M = (mod.default ?? mod) as typeof MatterNS
       const { Engine, Bodies, Body, Composite } = M
-      const engine = Engine.create({ gravity: { x: 0, y: 1, scale: 0.0012 } })
+      const engine = Engine.create({ gravity: { x: 0, y: 1, scale: 0.0012 }, enableSleeping: true })
       const els = cards.current.slice(0, items.length)
       const objs = els[0]?.parentElement
       const n = els.length
@@ -171,6 +171,7 @@ export function Chaos({ label, title }: { label: ReactNode; title: ReactNode }) 
           const d = Math.hypot(dx, dy)
           if (d < 260) {
             hit = true
+            M.Sleeping.set(b, false)
             const k = (1 - d / 260) * 0.09 * b.mass
             Body.applyForce(b, b.position, { x: (dx / (d || 1)) * k, y: -Math.abs(k) * 1.2 })
             Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.3)
@@ -198,6 +199,7 @@ export function Chaos({ label, title }: { label: ReactNode; title: ReactNode }) 
               const d = Math.hypot(dx, dy)
               if (d < 170 && d > 0.1) {
                 const k = (1 - d / 170) * 0.0035 * b.mass
+                M.Sleeping.set(b, false)
                 Body.applyForce(b, b.position, { x: (dx / d) * k, y: (dy / d) * k - 0.0006 * b.mass })
               }
             })

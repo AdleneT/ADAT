@@ -41,7 +41,7 @@ export function PipelineBody({ s }: { s: Sector }) {
         const deals = s.deals.filter((d) => d.stage === i)
         return (
           <div key={st} className="dw-col">
-            <h4 className="mono-caps">{st} <span>{eur(deals.reduce((a, d) => a + d.amount, 0))}</span></h4>
+            <p className="dw-col-h mono-caps">{st} <span>{eur(deals.reduce((a, d) => a + d.amount, 0))}</span></p>
             {deals.map((d) => (
               <article key={d.title} className={`dw-card${i === 3 ? ' is-won' : ''}`}>
                 <b>{d.title}</b>
@@ -124,11 +124,7 @@ export function Desktop({ label, title, lead }: { label?: ReactNode; title: Reac
   const company = useOS((s) => s.company)
   const modules = useOS((s) => s.modules)
   const [ready, setReady] = useState(false)
-  const [phone, setPhone] = useState(false)
-  useEffect(() => {
-    setReady(true)
-    setPhone(window.matchMedia('(max-width: 860px)').matches)
-  }, [])
+  useEffect(() => setReady(true), [])
   const s = sectorById(ready ? sectorId : 'generic')
 
   const bringToFront = (id: WinId) => {
@@ -218,7 +214,12 @@ export function Desktop({ label, title, lead }: { label?: ReactNode; title: Reac
     let diving = false
     const others: WinId[] = ['agenda', 'messages', 'kpi']
 
+    // Rien à calculer quand la scène est hors de l'écran.
+    let visible = true
+    const io = new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting })
+    io.observe(st)
     const render = () => {
+      if (!visible) return
       const p = progress['desktop'] ?? 0
       const W = st.clientWidth
       const H = st.clientHeight
@@ -274,6 +275,7 @@ export function Desktop({ label, title, lead }: { label?: ReactNode; title: Reac
     gsap.ticker.add(render)
     return () => {
       off()
+      io.disconnect()
       gsap.ticker.remove(render)
     }
   }, [])
@@ -302,19 +304,6 @@ export function Desktop({ label, title, lead }: { label?: ReactNode; title: Reac
     kpi: <KpiBody s={s} />,
   }
 
-  if (phone) {
-    return (
-      <div className="desk is-phone">
-        <div className="desk-stage">
-          <div className="desk-label">{label}</div>
-          <h1 id="t-desk" className="desk-title">{title}</h1>
-          <div className="desk-lead">{lead}</div>
-          <Phone s={s} name={osName(company)} modules={modules} />
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="desk">
       <div ref={stage} className="desk-stage">
@@ -327,7 +316,7 @@ export function Desktop({ label, title, lead }: { label?: ReactNode; title: Reac
             key={id}
             ref={(el) => { if (el) wins.current[id] = el }}
             className={`dw win-${id}${focus === id ? ' is-focus' : ''}${open[id] ? '' : ' is-closed'}`}
-            style={{ zIndex: zs.current[id] }}
+            style={{ zIndex: zs.current[id], left: `${LAYOUT[id].l * 100}%`, top: `${LAYOUT[id].t * 100}%`, width: `${LAYOUT[id].w * 100}%`, height: `${LAYOUT[id].h * 100}%` }}
             aria-label={`Fenêtre ${TITLES[id]}`}
             onPointerDown={() => bringToFront(id)}
             data-cursor="window"
@@ -359,6 +348,8 @@ export function Desktop({ label, title, lead }: { label?: ReactNode; title: Reac
           ))}
         </nav>
         <p className="desk-hint mono-caps" aria-hidden="true">Déplacez les fenêtres · défilez pour entrer</p>
+        {/* Version téléphone : rendue aussi côté serveur, affichée par CSS sous 861 px (pas de saut de mise en page). */}
+        <Phone s={s} name={osName(ready ? company : '')} modules={ready ? modules : s.modules} />
       </div>
     </div>
   )

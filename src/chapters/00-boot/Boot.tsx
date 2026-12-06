@@ -51,9 +51,14 @@ export function Boot({ onEngine, onDone }: { onEngine: (m: typeof import('@/engi
       { id: 'scroll', label: 'loading scroll.drv', run: () => import('@/engine/scroll').then((m) => alive && onEngine(m)) },
       { id: 'gpu', label: 'probing gpu.tier', run: () => detectQuality().then((q) => alive && useOS.getState().setQuality(q)) },
       { id: 'sectors', label: 'indexing sectors.db', run: () => import('@/data/sectors') },
-      { id: 'physics', label: 'mounting physics.sys', run: () => import('matter-js'), optional: true },
-      { id: 'render', label: 'compiling render.gl', run: () => import('three/webgpu'), optional: true },
     ]
+    // Sur grand écran, la physique et le moteur 3D se préchargent pendant le boot ; sur téléphone, à la demande.
+    if (window.matchMedia('(min-width: 861px)').matches && !prefersReducedMotion()) {
+      tasks.push(
+        { id: 'physics', label: 'mounting physics.sys', run: () => import('matter-js'), optional: true },
+        { id: 'render', label: 'compiling render.gl', run: () => import('three/webgpu'), optional: true },
+      )
+    }
     setTotal(tasks.length)
     const t0 = performance.now()
     tasks.forEach((t) => {

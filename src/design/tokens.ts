@@ -6,7 +6,9 @@ export const color = {
   paper2: '#E3E0D8',
   ink: '#0E0E0C',
   graphite: '#2A2A27',
-  mute: '#6B6962',
+  mute: '#5F5D57',
+  // Orange signal assombri pour le petit texte sur papier (contraste AA 4,5:1). Le signal pur reste pour les aplats et le fond sombre.
+  signalText: '#B5300D',
   line: 'rgba(14,14,12,0.14)',
   signal: '#FF4A1C',
   kernel: '#0B0B0A',
@@ -78,6 +80,7 @@ export function cssVariables(): string {
     '--ink': color.ink,
     '--graphite': color.graphite,
     '--mute': color.mute,
+    '--signal-text': color.signalText,
     '--line': color.line,
     '--signal': color.signal,
     '--kernel': color.kernel,

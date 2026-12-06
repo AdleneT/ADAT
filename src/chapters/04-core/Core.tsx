@@ -39,6 +39,15 @@ export function Core({ label, title, spec, integrations }: CoreProps) {
   const [active, setActive] = useState(0)
   const stage = useRef<HTMLDivElement>(null)
   const labels = useRef<(HTMLElement | null)[]>([])
+  const [running, setRunning] = useState(false)
+  useEffect(() => {
+    const el = stage.current
+    if (!el) return
+    // Le rendu 3D s'arrête quand la section est loin de l'écran.
+    const io = new IntersectionObserver(([e]) => setRunning(!!e?.isIntersecting), { rootMargin: '200px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [mode])
 
   useEffect(() => {
     if (prefersReducedMotion() || !hasWebGL()) setMode('static')
@@ -104,6 +113,7 @@ export function Core({ label, title, spec, integrations }: CoreProps) {
             offset={mode === 'desk' ? 0.19 : 0}
             active={active}
             dark={mode === 'mobile'}
+            running={running}
           />
           <div className="core-labels">
             {list.map((m, i) => (

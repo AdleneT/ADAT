@@ -200,7 +200,7 @@ export function Configurator({ label, title, lead }: { label: ReactNode; title: 
         </div>
 
         <div className="cfg-side">
-          <div ref={osEl} className="cfg-os" aria-label={`Aperçu de ${name}`} role="img">
+          <div ref={osEl} className="cfg-os" aria-label={`Aperçu de ${name}`} role="group">
             <div className="cfg-menubar mono-caps">
               <span className="sig-dot" aria-hidden="true" />
               <b>{name}</b>

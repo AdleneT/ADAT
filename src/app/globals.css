@@ -102,7 +102,7 @@ html.is-shaking .scene { animation: shake .42s var(--e-mech); }
 .boot { position: fixed; inset: 0; z-index: 98; background: var(--paper); display: grid; grid-template-rows: auto 1fr auto; clip-path: inset(0 0 0 0); }
 .boot-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px), linear-gradient(rgba(14,14,12,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(14,14,12,.05) 1px, transparent 1px); background-size: 96px 96px, 96px 96px, 12px 12px, 12px 12px; mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%); }
 .boot-head, .boot-foot { position: relative; display: flex; justify-content: space-between; padding: 14px var(--gutter); color: var(--graphite); }
-.boot-panel { position: relative; align-self: center; justify-self: center; width: min(820px, calc(100vw - 2 * var(--gutter))); display: grid; gap: 22px; }
+.boot-panel { position: relative; align-self: start; margin-top: clamp(32px, 11vh, 130px); justify-self: center; width: min(820px, calc(100vw - 2 * var(--gutter))); display: grid; gap: 22px; }
 .boot-meter { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 22px; }
 .boot-pct { font-size: clamp(72px, 12vw, 168px); line-height: .78; letter-spacing: var(--t-display); font-weight: 500; font-variant-numeric: tabular-nums; }
 .boot-bar { position: relative; height: 10px; border: 1px solid var(--ink); margin-bottom: 10px; }
@@ -342,8 +342,8 @@ html.is-shaking .scene { animation: shake .42s var(--e-mech); }
 .dw-grip { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 50%, var(--ink) 50%, var(--ink) 56%, transparent 56%, transparent 70%, var(--ink) 70%, var(--ink) 76%, transparent 76%); }
 
 .dw-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 12px; height: 100%; }
-.dw-col h4 { display: flex; flex-direction: column; gap: 2px; margin: 0 0 8px; font-weight: 400; color: var(--graphite); }
-.dw-col h4 span { color: var(--mute); letter-spacing: 0; }
+.dw-col-h { display: flex; flex-direction: column; gap: 2px; margin: 0 0 8px; font-weight: 400; color: var(--graphite); }
+.dw-col-h span { color: var(--mute); letter-spacing: 0; }
 .dw-card { display: grid; gap: 2px; padding: 9px 10px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; line-height: 1.3; }
 .dw-card b { font-weight: 500; }
 .dw-card small { color: var(--mute); }
@@ -577,7 +577,7 @@ html.is-shaking .scene { animation: shake .42s var(--e-mech); }
 .term-weeks b { color: var(--kernel-ink); font-weight: 500; font-variant-numeric: tabular-nums; }
 .term-rail { position: relative; height: 1px; background: rgba(236, 234, 228, .25); }
 .term-cur { position: absolute; top: -4px; width: 9px; height: 9px; margin-left: -4px; background: var(--signal); }
-.term-done { margin: 0; color: rgba(236, 234, 228, .35); font-size: 13px; transition: color .3s; }
+.term-done { margin: 0; color: rgba(236, 234, 228, .62); font-size: 13px; transition: color .3s; }
 .term-done[data-on='1'] { color: var(--signal); }
 .plans-wrap { padding: 24px var(--gutter) clamp(80px, 12vh, 140px); }
 .plans-k { margin: 0; color: var(--graphite); }
@@ -660,3 +660,20 @@ html.is-shaking .scene { animation: shake .42s var(--e-mech); }
 .ph-swipe { display: grid; justify-items: center; gap: 10px; margin: 0; color: rgba(236, 234, 228, .7); touch-action: none; padding-top: 12px; }
 .ph-swipe i { width: 120px; height: 5px; border-radius: 3px; background: var(--paper); }
 .desk.is-phone .desk-stage { padding-bottom: 40px; }
+
+/* ── Contraste AA : petit texte orange sur papier ── */
+.chap-label span:first-child, .chaos-stage[data-sorted='all'] .chaos-meta b, .cfg-full, .sysdlg-edit, .ph-sheet-tb button, .ph-widget p, .obj-inv small, .exec-lead b { color: var(--signal-text); }
+.core-copy .chap-label span:first-child, .plan.is-hl > p:first-child { color: var(--signal); }
+.ti-state { color: rgba(236, 234, 228, .62); }
+/* Bureau ou téléphone selon la largeur, sans changer le DOM après l'hydratation. */
+.desk-stage > .ph { display: none; }
+@media (max-width: 860px) {
+  .desk-stage > .dw, .desk-stage > .dw-dock { display: none; }
+  .desk-stage > .ph { display: grid; }
+}
+/* Boot : jamais de bouton hors d'atteinte sur les petits écrans. */
+.boot { overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 860px), (max-height: 760px) {
+  .boot-panel { margin-top: 12px; margin-bottom: 24px; }
+  .boot-log { height: 120px; }
+}

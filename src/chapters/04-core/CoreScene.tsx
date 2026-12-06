@@ -28,6 +28,7 @@ export interface CoreSceneProps {
   offset: number
   active: number
   dark?: boolean
+  running: boolean
 }
 
 
@@ -228,12 +229,13 @@ function Driver({ q, dark, fade }: { q: { value: number }; dark?: boolean; fade:
   return null
 }
 
-export default function CoreScene({ count, modules, labels, offset, active, dark }: CoreSceneProps) {
+export default function CoreScene({ count, modules, labels, offset, active, dark, running }: CoreSceneProps) {
   const q = useMemo(() => ({ value: 0 }), [])
   return (
     <Canvas
       className="core-canvas"
       dpr={[1, 1.75]}
+      frameloop={running ? 'always' : 'never'}
       camera={{ fov: 38, near: 0.1, far: 60, position: [0, 1, 7.4] }}
       gl={async (props) => {
         const r = new THREE.WebGPURenderer({ ...(props as object), antialias: true, alpha: true })
