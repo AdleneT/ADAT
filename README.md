@@ -2,7 +2,7 @@
 
 - `/` : landing page (`index.html`, images dans `assets/`, `robots.txt`, `sitemap.xml`).
 - `/app/` : le master CRM-OS en marque blanche (`app/index.html`, fichier unique, aucune dépendance hormis Google Fonts). Codes PIN de démo : 1111, 2222, 3333, 4444.
-- `/demos/immobilier/`, `/demos/amane/`, `/demos/location/` : trois déclinaisons clientes générées à partir du master.
+- `/demos/immobilier/`, `/demos/amane/`, `/demos/supercar/` : trois déclinaisons clientes générées à partir du master.
 
 ## Déclinaisons clientes
 
