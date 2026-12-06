@@ -677,3 +677,126 @@ html.is-shaking .scene { animation: shake .42s var(--e-mech); }
   .boot-panel { margin-top: 12px; margin-bottom: 24px; }
   .boot-log { height: 120px; }
 }
+
+/* ════════════════════════════════════════════════════════════════
+   VERRE LIQUIDE · style iOS 2026, épuré : translucide, flou, liseré lumineux.
+   Aucune ombre portée, aucun relief. Valeurs dans src/design/tokens.ts (glass).
+   ════════════════════════════════════════════════════════════════ */
+.dw, .dw-dock, .sysbar, .spotlight, .chaos-obj, .kb-col, .cart, .cfg-os, .cfg-tile, .sysdlg, .plan, .statusbar,
+.ph-widget, .ph-dock, .ph-ico, .ph-sheet, .key, .dw-dock-i, .dw-card, .integrations li, .sysdlg-recap li {
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+}
+/* Liseré lumineux : dégradé de bord, masqué au contour (aucune ombre). */
+.dw::after, .dw-dock::after, .cfg-os::after, .sysdlg::after, .plan::after, .ph-dock::after, .ph-widget::after, .ph-sheet::after, .term-win::after, .core-sheet::after, .cart::after, .spotlight::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(140deg, var(--g-edge), rgba(255,255,255,0) 32%, rgba(255,255,255,0) 68%, rgba(255,255,255,.5));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.term-win::after, .core-sheet::after { background: linear-gradient(140deg, rgba(255,255,255,.28), rgba(255,255,255,0) 30%, rgba(255,255,255,0) 70%, rgba(255,255,255,.12)); }
+
+/* Barre système, Spotlight, barre d'état */
+.sysbar { background: var(--g-light); border-bottom: 1px solid var(--g-hair); box-shadow: inset 0 -1px 0 rgba(255,255,255,.5); }
+.sysbtn { border-radius: 999px; border-color: var(--g-hair); background: rgba(255,255,255,.4); }
+.sysbtn-demo { background: var(--signal); border-color: transparent; }
+.spotlight { position: relative; border: 1px solid var(--g-hair); border-radius: var(--g-r); background: var(--g-light-strong); overflow: hidden; }
+.spotlight::backdrop { background: rgba(236, 234, 228, .35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.statusbar { background: var(--g-light); border-top: 1px solid var(--g-hair); }
+
+/* Boutons : pastilles en verre, plus de relief */
+.key { border-radius: 999px; border: 1px solid var(--g-hair); background: var(--g-light); box-shadow: inset 0 1px 0 var(--g-edge); transition: transform .15s var(--e-out), background .2s; }
+.key:hover { background: var(--g-light-strong); }
+.key:active { transform: scale(.97); box-shadow: inset 0 1px 0 var(--g-edge); }
+.key-signal { background: var(--signal); border-color: transparent; box-shadow: inset 0 1px 0 rgba(255,255,255,.45); }
+.key-signal:hover { background: #ff6238; }
+.key kbd { border-radius: 6px; }
+
+/* 01 · Bureau : fond très doux pour que le verre se lise */
+.desk-stage { background: radial-gradient(38% 46% at 68% 38%, rgba(255, 74, 28, .13), transparent 72%), radial-gradient(30% 36% at 22% 86%, rgba(14, 14, 12, .06), transparent 70%); }
+.dw { border: 1px solid var(--g-hair); border-radius: var(--g-r); background: var(--g-light); box-shadow: inset 0 1px 0 var(--g-edge); transition: background-color .25s; }
+.dw.is-focus { outline: 0; background: var(--g-light-strong); }
+.dw-tb { background: transparent; border-bottom-color: var(--g-hair); height: 36px; padding: 0 14px; }
+.dw-dot { width: 11px; height: 11px; border-color: rgba(14,14,12,.22); background: rgba(255,255,255,.5); }
+.dw-dot.is-close { background: var(--signal); border-color: transparent; }
+.dw:not(.is-focus) .dw-tb .dw-dot.is-close { background: rgba(14,14,12,.12); border-color: transparent; }
+.dw-card { border-radius: 12px; border-color: var(--g-hair); background: rgba(255,255,255,.42); }
+.dw-card.is-won { border-color: rgba(255,74,28,.35); background: rgba(255,255,255,.6); box-shadow: inset 3px 0 0 var(--signal); }
+.dw-grip { opacity: .35; }
+.dw-dock { border: 1px solid var(--g-hair); border-radius: 26px; padding: 8px; gap: 8px; background: var(--g-light); box-shadow: inset 0 1px 0 var(--g-edge); }
+.dw-dock-i { width: 46px; height: 46px; border-radius: 14px; border-color: var(--g-hair); background: rgba(255,255,255,.55); transition: transform .25s var(--e-out), background .2s; }
+.dw-dock-i:hover { transform: scale(1.12) translateY(-3px); border-color: var(--g-hair); background: rgba(255,255,255,.85); }
+.dw-dock-i.is-mod { background: rgba(255,255,255,.3); }
+.dw-dock-i em { border-radius: 8px; background: var(--g-dark-strong); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.dw-dock-sep { background: var(--g-hair); }
+
+/* 02 · Objets et colonnes */
+.chaos-obj { border: 1px solid var(--g-hair); border-radius: 14px; background: var(--g-light-strong); box-shadow: inset 0 1px 0 var(--g-edge); }
+.obj-note { background: rgba(244, 223, 166, .72); }
+.obj-inv { background: rgba(227, 224, 216, .7); }
+.obj-wa { border-radius: 18px 18px 18px 6px; }
+.chaos-obj.is-sorted { box-shadow: inset 0 1px 0 var(--g-edge), inset 3px 0 0 var(--signal); }
+.kb-col { border-radius: var(--g-r); border-color: rgba(14,14,12,.16); background: rgba(255,255,255,.12); }
+.chaos-stage[data-sorted='all'] .kb-col { border-style: solid; border-color: var(--g-hair); background: var(--g-light); box-shadow: inset 0 1px 0 var(--g-edge); }
+.kb-head { border-bottom-color: var(--g-hair); }
+.chaos-sorted .kb-col { border-style: solid; border-color: var(--g-hair); background: var(--g-light); }
+
+/* 03 · Cartouches et aperçu de l'OS */
+.cart { border: 1px solid var(--g-hair); border-radius: 20px; background: var(--g-light); box-shadow: inset 0 1px 0 var(--g-edge); transition: transform .2s var(--e-out), background .2s, color .2s; }
+.cart::before { display: none; }
+.cart:hover { transform: translateY(-2px); background: var(--g-light-strong); box-shadow: inset 0 1px 0 var(--g-edge); }
+.cart:active { transform: scale(.98); box-shadow: inset 0 1px 0 var(--g-edge); }
+.cart[aria-pressed='true'] { background: var(--g-dark-strong); color: var(--paper); border-color: transparent; box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+.cart.is-lifted { box-shadow: inset 0 1px 0 var(--g-edge); transform: scale(1.03); rotate: -1.5deg; }
+.cart-state { border-radius: 999px; padding: 3px 9px; }
+.cfg-os { border: 1px solid var(--g-hair); border-radius: 28px; overflow: hidden; background: radial-gradient(60% 60% at 70% 30%, rgba(255,74,28,.12), transparent 70%), var(--g-light); box-shadow: inset 0 1px 0 var(--g-edge); }
+.cfg-os.is-over { background: radial-gradient(60% 60% at 50% 50%, rgba(255,74,28,.22), transparent 75%), var(--g-light-strong); }
+.cfg-os.is-target, .cfg-os.is-over { outline-offset: 4px; }
+.cfg-menubar { background: transparent; border-bottom-color: var(--g-hair); border-radius: 0; }
+.cfg-tile { border: 1px solid var(--g-hair); border-radius: var(--g-r-sm); background: rgba(255,255,255,.5); box-shadow: inset 0 1px 0 var(--g-edge); }
+.cfg-tile.is-wide { box-shadow: inset 0 1px 0 var(--g-edge), inset 3px 0 0 var(--signal); }
+.cfg-dock { background: rgba(255,255,255,.28); border-top-color: var(--g-hair); border-radius: 0; }
+.cfg-dock-i { border-radius: 11px; border-color: transparent; background: var(--g-dark-strong); }
+.cfg-slot { border-radius: 11px; border-color: rgba(14,14,12,.16); }
+.cfg-drop { border-radius: 18px; background: rgba(255,255,255,.45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.dw-dock-i.is-out, .cfg-dock-i.is-out { background: var(--signal); }
+
+/* 04 · Noyau : verre sombre */
+.core-sheet { border: 1px solid var(--g-edge-dark); border-radius: 18px; background: var(--g-dark); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }
+.core-label { border-radius: 999px; padding: 5px 10px; border-color: var(--g-edge-dark); background: var(--g-dark); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.core-pick select { border-radius: 10px; }
+.core-copy .integrations li { border-radius: 999px; }
+
+/* 05 · Terminal et licences */
+.term-win { position: relative; border: 1px solid rgba(14,14,12,.2); border-radius: 24px; background: rgba(14, 14, 12, .86); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+.term-tb { height: 38px; padding: 0 16px; }
+.term-tb .dw-dot { background: rgba(255,255,255,.12); border-color: transparent; }
+.term-tb .dw-dot.is-close { background: var(--signal); }
+.ti-bar { border-radius: 999px; border-color: rgba(236,234,228,.2); }
+.ti-bar i { border-radius: 999px; }
+.plan { position: relative; border: 1px solid var(--g-hair); border-radius: 24px; background: var(--g-light); box-shadow: inset 0 1px 0 var(--g-edge); }
+.plan.is-hl { background: var(--g-dark-strong); border-color: transparent; box-shadow: inset 0 1px 0 rgba(255,255,255,.16); }
+
+/* 06 · Fenêtre d'installation */
+.sysdlg { position: relative; border: 1px solid var(--g-hair); border-radius: 26px; background: radial-gradient(50% 70% at 85% 0%, rgba(255,74,28,.1), transparent 70%), var(--g-light-strong); box-shadow: inset 0 1px 0 var(--g-edge); }
+.sysdlg-tb { height: 38px; padding: 0 16px; border-bottom-color: var(--g-hair); }
+.sysdlg-tb i { width: 11px; height: 11px; border-color: rgba(14,14,12,.22); background: rgba(255,255,255,.5); }
+.sysdlg-tb i:first-child { background: var(--signal); border-color: transparent; }
+.sysdlg-recap { border-radius: 16px; border-color: rgba(14,14,12,.18); background: rgba(255,255,255,.3); }
+.sysdlg-recap li { border-color: var(--g-hair); background: rgba(255,255,255,.6); }
+.sysdlg-fields input, .sysdlg-fields select, .sysdlg-fields textarea { border: 1px solid var(--g-hair); border-radius: 12px; background: rgba(255,255,255,.55); transition: border-color .15s, background .15s; }
+.sysdlg-fields input:focus, .sysdlg-fields select:focus, .sysdlg-fields textarea:focus { outline: 0; border-color: var(--signal); background: rgba(255,255,255,.8); }
+.reboot { border-radius: 26px; background: rgba(14,14,12,.9); }
+.reboot-bar { border-radius: 999px; }
+.reboot-bar i { border-radius: 999px; }
+
+/* Téléphone : fond d'écran, icônes et dock en verre */
+.ph { border: 1px solid var(--g-hair); border-radius: 44px; background: radial-gradient(70% 45% at 80% 8%, rgba(255,74,28,.28), transparent 70%), radial-gradient(60% 40% at 10% 90%, rgba(14,14,12,.12), transparent 70%), var(--paper); }
+.ph-ico { border: 1px solid var(--g-hair); border-radius: 17px; background: var(--g-light-strong); box-shadow: inset 0 1px 0 var(--g-edge); }
+.ph-ico.is-core { background: var(--g-dark-strong); border-color: transparent; box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
+.ph-dock { position: relative; border: 1px solid var(--g-hair); border-radius: 32px; background: var(--g-light); box-shadow: inset 0 1px 0 var(--g-edge); }
+.ph-widget { position: relative; border: 1px solid var(--g-hair); border-radius: 26px; background: var(--g-light); box-shadow: inset 0 1px 0 var(--g-edge); }
+.ph-sheet { border: 1px solid var(--g-hair); border-bottom: 0; border-radius: 30px 30px 0 0; background: var(--g-light-strong); }
+.ph-sheet-tb { border-bottom-color: var(--g-hair); }
+.ph-lock { background: radial-gradient(80% 50% at 50% 0%, rgba(255,74,28,.45), transparent 70%), radial-gradient(60% 40% at 50% 100%, rgba(255,74,28,.12), transparent 70%), var(--ink); }
+.ph-notifs li { border-radius: 22px; border-color: var(--g-edge-dark); background: rgba(255,255,255,.1); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }

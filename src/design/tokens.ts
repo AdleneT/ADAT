@@ -15,6 +15,22 @@ export const color = {
   kernelInk: '#ECEAE4',
 } as const
 
+// Verre « liquide » façon iOS 2026 : translucide, flou, liseré lumineux. Sans ombre portée ni relief.
+export const glass = {
+  light: 'rgba(250,249,246,0.40)',
+  lightStrong: 'rgba(250,249,246,0.64)',
+  dark: 'rgba(22,22,20,0.52)',
+  darkStrong: 'rgba(14,14,12,0.78)',
+  tint: 'rgba(255,74,28,0.14)',
+  blur: '20px',
+  saturate: '180%',
+  edge: 'rgba(255,255,255,0.75)',
+  edgeDark: 'rgba(255,255,255,0.16)',
+  hair: 'rgba(14,14,12,0.10)',
+  radius: '22px',
+  radiusSm: '14px',
+} as const
+
 export const font = {
   display: '"General Sans", var(--font-fallback-display), "Helvetica Neue", Arial, sans-serif',
   mono: 'var(--font-mono), ui-monospace, "SFMono-Regular", Menlo, monospace',
@@ -85,6 +101,18 @@ export function cssVariables(): string {
     '--signal': color.signal,
     '--kernel': color.kernel,
     '--kernel-ink': color.kernelInk,
+    '--g-light': glass.light,
+    '--g-light-strong': glass.lightStrong,
+    '--g-dark': glass.dark,
+    '--g-dark-strong': glass.darkStrong,
+    '--g-tint': glass.tint,
+    '--g-blur': glass.blur,
+    '--g-sat': glass.saturate,
+    '--g-edge': glass.edge,
+    '--g-edge-dark': glass.edgeDark,
+    '--g-hair': glass.hair,
+    '--g-r': glass.radius,
+    '--g-r-sm': glass.radiusSm,
     '--f-display': font.display,
     '--f-mono': font.mono,
     '--s-label': size.label,
