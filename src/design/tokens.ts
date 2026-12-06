@@ -31,6 +31,24 @@ export const glass = {
   radiusSm: '14px',
 } as const
 
+// Fond d'écran de l'OS : dégradé maillé doux (signal orange, abricot, rose poudré, lavande, ciel pâle) sur papier.
+export const wallpaper = {
+  light: [
+    'radial-gradient(42% 52% at 78% 18%, rgba(255,74,28,0.30), transparent 70%)',
+    'radial-gradient(38% 46% at 96% 72%, rgba(255,170,120,0.38), transparent 72%)',
+    'radial-gradient(46% 50% at 52% 96%, rgba(236,160,190,0.30), transparent 72%)',
+    'radial-gradient(44% 54% at 8% 78%, rgba(160,150,240,0.30), transparent 72%)',
+    'radial-gradient(40% 46% at 18% 6%, rgba(150,200,240,0.32), transparent 70%)',
+    'linear-gradient(160deg, #F1EEE8 0%, #ECE6E1 55%, #E9E4EC 100%)',
+  ].join(','),
+  dark: [
+    'radial-gradient(80% 55% at 50% 0%, rgba(255,74,28,0.55), transparent 70%)',
+    'radial-gradient(60% 45% at 100% 60%, rgba(160,150,240,0.28), transparent 72%)',
+    'radial-gradient(60% 45% at 0% 100%, rgba(236,160,190,0.22), transparent 72%)',
+    'linear-gradient(180deg, #17120F 0%, #0E0E0C 100%)',
+  ].join(','),
+} as const
+
 export const font = {
   display: '"General Sans", var(--font-fallback-display), "Helvetica Neue", Arial, sans-serif',
   mono: 'var(--font-mono), ui-monospace, "SFMono-Regular", Menlo, monospace',
@@ -113,6 +131,8 @@ export function cssVariables(): string {
     '--g-hair': glass.hair,
     '--g-r': glass.radius,
     '--g-r-sm': glass.radiusSm,
+    '--wallpaper': wallpaper.light,
+    '--wallpaper-dark': wallpaper.dark,
     '--f-display': font.display,
     '--f-mono': font.mono,
     '--s-label': size.label,

@@ -800,3 +800,16 @@ html.is-shaking .scene { animation: shake .42s var(--e-mech); }
 .ph-sheet-tb { border-bottom-color: var(--g-hair); }
 .ph-lock { background: radial-gradient(80% 50% at 50% 0%, rgba(255,74,28,.45), transparent 70%), radial-gradient(60% 40% at 50% 100%, rgba(255,74,28,.12), transparent 70%), var(--ink); }
 .ph-notifs li { border-radius: 22px; border-color: var(--g-edge-dark); background: rgba(255,255,255,.1); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }
+
+/* ── Fond d'écran en dégradé (bureau, aperçu de l'OS, téléphone) ── */
+@keyframes wallpaper-drift { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+.desk-stage, .cfg-os, .ph { background: var(--wallpaper); background-size: 135% 135%; animation: wallpaper-drift 30s ease-in-out infinite alternate; }
+.cfg-os.is-over { background: radial-gradient(60% 60% at 50% 50%, rgba(255,74,28,.26), transparent 75%), var(--wallpaper); background-size: 100% 100%, 135% 135%; }
+.ph-lock { background: var(--wallpaper-dark); }
+.desk-grid { opacity: .3; }
+@media (max-width: 860px) {
+  .desk.is-phone .desk-stage, .desk-stage { background: none; animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk-stage, .cfg-os, .ph { animation: none; }
+}
