@@ -95,7 +95,7 @@ export function Realisations() {
                 src={`/realisations/${r.id}.png`}
                 width={1280}
                 height={800}
-                alt={`CRM ${r.brand} : bureau aux couleurs de la marque, ${r.line.toLowerCase()}`}
+                alt={`CRM ${r.brand} : bureau aux couleurs de la marque, ${r.sector.toLowerCase()}`}
                 loading={i < 2 ? 'eager' : 'lazy'}
                 decoding="async"
                 draggable={false}
@@ -104,15 +104,9 @@ export function Realisations() {
             <figcaption className="rl-cap">
               <div>
                 <b>{r.brand}</b>
-                <span>{r.sector} · {r.line}</span>
+                <span>{r.sector}</span>
               </div>
-              <div className="rl-meta">
-                <span className="rl-sw" role="img" aria-label={`Couleurs : ${r.palette.join(', ')}`}>
-                  {r.palette.map((c) => <i key={c} style={{ background: c }} />)}
-                </span>
-                <span className="mono-caps">{r.type}</span>
-                <a className="mono-caps rl-demo" href={`/demos/${r.id}/`} target="_blank" rel="noopener" onClick={(e) => drag.current?.moved && e.preventDefault()} data-cursor="link">Ouvrir la démo ↗</a>
-              </div>
+              <a className="mono-caps rl-demo" href={`/demos/${r.id}/`} target="_blank" rel="noopener" onClick={(e) => drag.current?.moved && e.preventDefault()} data-cursor="link">Ouvrir la démo ↗</a>
             </figcaption>
           </figure>
         ))}

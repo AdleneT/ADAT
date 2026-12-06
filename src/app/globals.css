@@ -54,27 +54,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .cm.bl { left: 0; bottom: 0; border-left-width: 1px; border-bottom-width: 1px; }
 .cm.br { right: 0; bottom: 0; border-right-width: 1px; border-bottom-width: 1px; }
 .grain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; mix-blend-mode: multiply; opacity: .085; image-rendering: pixelated; }
-.coords { position: fixed; left: calc(10px + 22px); bottom: 42px; z-index: 81; color: var(--mute); pointer-events: none; font-variant-numeric: tabular-nums; display: none; }
-html.has-cursor .coords { display: block; }
-
-/* ── Curseur réticule ──────────────────────────── */
-html.has-cursor, html.has-cursor * { cursor: none !important; }
-.cursor { position: fixed; left: 0; top: 0; z-index: 100; width: 0; height: 0; pointer-events: none; display: none; }
-html.has-cursor .cursor { display: block; }
-.cursor.is-hidden, .cursor:not([data-mode]) { opacity: 0; }
-.cursor i { position: absolute; background: var(--ink); transition: transform .22s var(--e-mech), opacity .2s, width .22s var(--e-mech), height .22s var(--e-mech), background .15s; }
-.cursor-h { width: 22px; height: 1px; left: -11px; top: 0; }
-.cursor-v { width: 1px; height: 22px; left: 0; top: -11px; }
-.cursor-box { width: 6px; height: 6px; left: -3px; top: -3px; background: transparent !important; border: 1px solid var(--ink); }
-.cursor[data-mode='link'] .cursor-box { width: 30px; height: 30px; left: -15px; top: -15px; border-color: var(--signal); }
-.cursor[data-mode='link'] .cursor-h, .cursor[data-mode='link'] .cursor-v { opacity: .35; }
-.cursor[data-mode='text'] .cursor-h { opacity: 0; }
-.cursor[data-mode='text'] .cursor-box { opacity: 0; }
-.cursor[data-mode='drag'] .cursor-box { width: 40px; height: 40px; left: -20px; top: -20px; border-style: dashed; }
-.cursor[data-mode='window'] .cursor-box { width: 16px; height: 16px; left: -8px; top: -8px; }
-.cursor[data-mode='gl'] .cursor-box { width: 44px; height: 44px; left: -22px; top: -22px; border-radius: 50%; border-color: var(--signal); }
-.cursor.is-down i { background: var(--signal); }
-.cursor.is-down .cursor-box { transform: scale(.8); border-color: var(--signal); }
 
 /* ── Spotlight ─────────────────────────────────── */
 .spotlight { padding: 0; border: 1px solid var(--ink); border-radius: 10px; width: min(560px, calc(100vw - 32px)); background: var(--paper); color: var(--ink); margin: 18vh auto auto; }
@@ -390,9 +369,8 @@ html.is-shaking .scene { animation: shake .42s var(--e-mech); }
   .dw-tb { cursor: default; }
   .dw-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .win-pipeline { order: 1; } .win-agenda { order: 2; } .win-messages { order: 3; } .win-kpi { order: 4; }
-  .dw-dock { position: sticky; bottom: 16px; left: auto; translate: none; align-self: center; order: 10; overflow-x: auto; max-width: 100%; }
+  .dw-dock { position: relative; left: auto; translate: none; align-self: center; order: 10; overflow-x: auto; max-width: 100%; }
   .desk-hint { display: none; }
-  html.has-cursor .coords { display: none; }
 }
 @media (max-width: 520px) {
   .dw-kpi { grid-template-columns: 1.5fr 1fr 1fr; }
@@ -488,7 +466,7 @@ html.is-shaking .scene { animation: shake .42s var(--e-mech); }
   .cfg-head, .cfg-body { grid-template-columns: minmax(0, 1fr); }
   .cfg-lead { margin-top: 18px; }
   .cfg-body { margin-top: 32px; gap: 24px; }
-  .cfg-side { order: -1; position: sticky; top: calc(var(--bar) + 8px); z-index: 5; }
+  .cfg-side { order: -1; position: relative; z-index: 1; }
   .cfg-os { aspect-ratio: auto; }
   .cfg-screen { max-height: 132px; }
   .cfg-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 52px; }
@@ -831,19 +809,34 @@ html.is-shaking .scene { animation: shake .42s var(--e-mech); }
 .rl-bar i:first-child { background: var(--signal); }
 .rl-bar span { margin-left: 8px; }
 .rl-shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; pointer-events: none; }
-.rl-cap { display: flex; justify-content: space-between; align-items: start; gap: 18px; padding: 0 4px; }
+.rl-cap { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding: 0 4px; }
 .rl-cap b { display: block; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; }
 .rl-cap span { color: var(--graphite); font-size: 14.5px; }
-.rl-meta { display: grid; justify-items: end; gap: 8px; text-align: right; flex: none; }
-.rl-meta .mono-caps { color: var(--graphite); font-size: 10.5px; }
-.rl-sw { display: flex; gap: 4px; }
-.rl-sw i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(14,14,12,.15); }
-.rl-demo { color: var(--signal-text) !important; text-decoration: none; }
+.rl-demo { flex: none; font-size: 11px; color: var(--signal-text) !important; text-decoration: none; }
 .rl-demo:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 860px) {
   .rl-head { flex-direction: column; align-items: start; }
   .rl-card { flex-basis: 86vw; }
   .rl-cap { flex-direction: column; }
-  .rl-meta { justify-items: start; text-align: left; }
   .rl-btn { display: none; }
 }
+
+/* ── Fenêtre Indicateurs : jamais de chiffres qui se chevauchent ── */
+.win-kpi { container-type: inline-size; }
+.dw-kpi { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); }
+.dw-kpi > div { min-width: 0; }
+.dw-kpi small { overflow-wrap: anywhere; }
+@container (max-width: 460px) {
+  .dw-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .dw-kpi .dw-bars { display: none; }
+  .dw-kpi b { font-size: 17px; }
+}
+@container (max-width: 300px) {
+  .dw-kpi { grid-template-columns: 1fr; align-content: end; gap: 6px; }
+  .dw-kpi > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .dw-kpi small { margin: 0; }
+}
+@media (min-width: 861px) and (max-width: 1180px) { .desk-hint { display: none; } }
+.dw-col-h { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dw-col-h span { overflow: hidden; text-overflow: ellipsis; }
+.dw-card, .dw-card * { min-width: 0; overflow-wrap: anywhere; }

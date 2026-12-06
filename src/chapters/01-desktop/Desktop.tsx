@@ -20,10 +20,12 @@ interface Layout { l: number; t: number; w: number; h: number }
 
 // Disposition de départ, en fraction de la scène.
 const LAYOUT: Record<WinId, Layout> = {
-  pipeline: { l: 0.38, t: 0.24, w: 0.44, h: 0.44 },
-  agenda: { l: 0.76, t: 0.12, w: 0.2, h: 0.34 },
-  messages: { l: 0.58, t: 0.6, w: 0.28, h: 0.28 },
-  kpi: { l: 0.29, t: 0.68, w: 0.27, h: 0.2 },
+  // Aucune fenêtre sur le titre ni sur une autre fenêtre au départ.
+  // Le Pipeline à droite du titre, les trois autres en rangée sous le titre (recalculé au montage).
+  pipeline: { l: 0.6, t: 0.1, w: 0.38, h: 0.38 },
+  kpi: { l: 0.27, t: 0.58, w: 0.2, h: 0.29 },
+  agenda: { l: 0.49, t: 0.58, w: 0.21, h: 0.29 },
+  messages: { l: 0.72, t: 0.58, w: 0.26, h: 0.29 },
 }
 const ORDER: WinId[] = ['kpi', 'messages', 'agenda', 'pipeline']
 const TITLES: Record<WinId, string> = { pipeline: 'Pipeline', agenda: 'Agenda', messages: 'Messages', kpi: 'Indicateurs' }
@@ -144,11 +146,49 @@ export function Desktop({ label, title, lead }: { label?: ReactNode; title: Reac
     const place = () => {
       const W = st.clientWidth
       const H = st.clientHeight
+      const sr = st.getBoundingClientRect()
+      // Étendue réelle du texte du titre (le bloc h1 est plus large que ses lignes).
+      let tr: DOMRect | undefined
+      if (titleRef.current) {
+        const rg = document.createRange()
+        rg.selectNodeContents(titleRef.current)
+        tr = rg.getBoundingClientRect()
+      }
+      // Zones libres : à droite du titre (Pipeline) et sous le titre (rangée du bas).
+      const tR = tr ? tr.right - sr.left : 0.56 * W
+      const tB = tr ? tr.bottom - sr.top : 0.46 * H
+      const rowTop = Math.max(0.56 * H, tB + 24)
+      // La rangée du bas s'arrête au-dessus du dock et commence après le texte d'intro.
+      const dk = dock.current?.getBoundingClientRect()
+      const rowBottom = Math.min(0.87 * H, dk ? dk.top - sr.top - 14 : H)
+      const rowH = Math.max(MIN.h, rowBottom - rowTop)
+      const lead = st.querySelector<HTMLElement>('.desk-lead')
+      let rowLeft = 0.27 * W
+      if (lead) {
+        const rg = document.createRange()
+        rg.selectNodeContents(lead)
+        const lr = rg.getBoundingClientRect()
+        if (lr.bottom - sr.top > rowTop) rowLeft = Math.max(rowLeft, lr.right - sr.left + 24)
+      }
+      const gap = 0.014 * W
+      const colW = (0.98 * W - rowLeft - 2 * gap) / 3
+      const ROW: WinId[] = ['kpi', 'agenda', 'messages']
       ORDER.forEach((id) => {
         const el = wins.current[id]
         const L = LAYOUT[id]
         if (!el) return
-        gsap.set(el, { left: L.l * W, top: L.t * H, width: Math.max(MIN.w, L.w * W), height: Math.max(MIN.h, L.h * H), x: 0, y: 0 })
+        const ri = ROW.indexOf(id)
+        let left = rowLeft + Math.max(0, ri) * (colW + gap)
+        let top = rowTop
+        let width = Math.max(MIN.w * 0.8, colW)
+        let height = rowH
+        if (id === 'pipeline') {
+          left = Math.max(0.56 * W, tR + 24)
+          top = L.t * H
+          width = Math.max(MIN.w, 0.98 * W - left)
+          height = Math.max(MIN.h, rowTop - 24 - top)
+        }
+        gsap.set(el, { left, top, width, height, x: 0, y: 0 })
       })
     }
     place()
