@@ -2,7 +2,7 @@
 // et base de la version statique (mouvement réduit). Les versions immersives se posent par-dessus, chapitre par chapitre.
 import { CHAPTERS, pad2 } from '@/data/chapters'
 import { OSName } from '@/os/OSName'
-import { DesktopPreview } from '@/os/DesktopPreview'
+import { Desktop } from '@/chapters/01-desktop/Desktop'
 import { ModuleShelf } from '@/os/ModuleShelf'
 import { InstallForm } from '@/os/InstallForm'
 
@@ -46,16 +46,19 @@ const INTEGRATIONS = ['Messagerie', 'Agenda', 'Paiement', 'Banque', 'Comptabilit
 export function Chapters() {
   return (
     <>
-      <section className="chap chap-desk" data-track="desktop" id="desktop" aria-labelledby="t-desk">
-        <Label id="desktop" />
-        <h1 id="t-desk" className="monument">Votre entreprise mérite son propre système.</h1>
-        <div className="chap-cols">
-          <p className="lead">
-            ADAT est un CRM conçu comme un système d’exploitation : un bureau, des fenêtres, un dock. Chaque entreprise reçoit le sien, à son nom et à sa charte, avec les fonctions de son métier.
-          </p>
-          <p className="mono-caps chap-note">Exemple ci-dessous : <OSName />, données fictives.</p>
-        </div>
-        <DesktopPreview />
+      <section className="chap-desk-track" data-track="desktop" id="desktop" aria-labelledby="t-desk">
+        <Desktop
+          label={<Label id="desktop" />}
+          title="Votre entreprise mérite son propre système."
+          lead={
+            <>
+              <p className="lead">
+                ADAT est un CRM conçu comme un système d’exploitation : un bureau, des fenêtres, un dock. Chaque entreprise reçoit le sien, à son nom et à sa charte, avec les fonctions de son métier.
+              </p>
+              <p className="mono-caps chap-note">Ci-contre : <OSName />, données fictives.</p>
+            </>
+          }
+        />
       </section>
 
       <section className="chap chap-chaos" data-track="chaos" id="chaos" aria-labelledby="t-chaos">

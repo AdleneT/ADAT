@@ -21,17 +21,24 @@ export function startScroll(reduced: boolean): () => void {
     gsap.ticker.lagSmoothing(0)
   }
 
-  const triggers = CHAPTERS.filter((c) => c.n > 0).map((c) =>
+  // Deux déclencheurs par piste : la progression (de son haut en haut d'écran à son bas en bas d'écran,
+  // ce qui colle aux scènes épinglées en sticky) et le chapitre actif (piste au milieu de l'écran).
+  const triggers = CHAPTERS.filter((c) => c.n > 0).flatMap((c) => [
+    ScrollTrigger.create({
+      trigger: `[data-track="${c.id}"]`,
+      start: 'top top',
+      end: 'bottom bottom',
+      onUpdate: (s) => setProgress(c.id, s.progress),
+    }),
     ScrollTrigger.create({
       trigger: `[data-track="${c.id}"]`,
       start: 'top 50%',
       end: 'bottom 50%',
-      onUpdate: (s) => setProgress(c.id, s.progress),
       onToggle: (s) => {
         if (s.isActive) useOS.getState().setChapter(c.n as Chapter)
       },
     }),
-  )
+  ])
 
   ScrollTrigger.refresh()
   if (useOS.getState().chapter === 0) useOS.getState().setChapter(1)
