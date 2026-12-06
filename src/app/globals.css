@@ -507,3 +507,39 @@ html.is-shaking .scene { animation: shake .42s var(--e-mech); }
 @media (max-width: 520px) {
   .cfg-shelf .shelf-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ── 04 · Noyau ────────────────────────────────── */
+.chap-wrap-core { border-top: 0; }
+.core-track.is-desk { position: relative; height: 320vh; }
+.core-stage { --q: 0; position: sticky; top: 0; height: 100svh; overflow: hidden; color: color-mix(in srgb, var(--kernel-ink) calc(var(--q) * 100%), var(--ink)); }
+.core-stage .ink-mute { color: color-mix(in srgb, currentColor 50%, transparent); }
+.core-gl { position: absolute; inset: 0; z-index: 0; }
+.core-canvas { position: absolute !important; inset: 0; }
+.core-copy { position: absolute; z-index: 2; left: var(--gutter); top: calc(var(--bar) + 26px); bottom: 40px; width: min(36vw, 560px); display: flex; flex-direction: column; gap: 22px; }
+.core-copy .chap-label { margin: 0; color: color-mix(in srgb, currentColor 60%, transparent); }
+.core-copy .chap-label span:first-child { color: var(--signal); }
+.core-title { margin: 0; font-size: clamp(40px, 4.3vw, 82px); line-height: .9; letter-spacing: var(--t-display); font-weight: 500; }
+.core-copy .spec div { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 11px 0; border-top-color: color-mix(in srgb, currentColor 18%, transparent); }
+.core-copy .spec dd { font-size: 15.5px; line-height: 1.4; }
+.core-copy .integrations { margin-top: auto; }
+.core-copy .integrations p { color: color-mix(in srgb, currentColor 60%, transparent); margin-bottom: 10px; }
+.core-copy .integrations li { border-color: color-mix(in srgb, currentColor 30%, transparent); padding: 6px 10px; font-size: 10px; }
+.core-labels { position: absolute; inset: 0; pointer-events: none; }
+.core-label { position: absolute; left: 0; top: 0; translate: -50% calc(-100% - 14px); padding: 4px 8px; border: 1px solid rgba(236, 234, 228, .3); border-radius: 3px; background: var(--kernel); color: var(--kernel-ink); font-size: 10px; white-space: nowrap; cursor: pointer; pointer-events: auto; opacity: 0; transition: opacity .3s, background-color .2s, color .2s; }
+.core-label.is-on { background: var(--signal); border-color: var(--signal); color: var(--ink); }
+.core-label[data-back='1'] { filter: brightness(.6); }
+.core-sheet { position: absolute; z-index: 3; right: var(--gutter); bottom: 48px; width: 300px; display: grid; gap: 8px; padding: 14px 16px; border: 1px solid rgba(236, 234, 228, .22); border-radius: 8px; background: var(--kernel); color: var(--kernel-ink); opacity: clamp(0, calc(var(--q) * 2 - 1), 1); }
+.core-sheet p { display: flex; justify-content: space-between; margin: 0; color: rgba(236, 234, 228, .6); }
+.core-sheet p span:last-child { color: var(--signal); }
+.core-sheet b { font: 500 22px/1.1 var(--f-display); letter-spacing: -0.02em; }
+.core-sheet ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 12px; }
+.core-sheet li::before { content: '> '; color: var(--signal); }
+.core-pick select { width: 100%; margin-top: 4px; height: 28px; border: 1px solid rgba(236, 234, 228, .25); border-radius: 4px; background: transparent; color: var(--kernel-ink); font: inherit; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.core-pick option { background: var(--kernel); }
+@media (max-width: 860px) {
+  .core-track.is-mobile .core-stage { --q: 1; position: relative; height: auto; display: flex; flex-direction: column; background: var(--kernel); padding-bottom: 48px; }
+  .core-track.is-mobile .core-gl { position: relative; height: 58svh; order: 2; }
+  .core-track.is-mobile .core-copy { position: relative; inset: auto; width: auto; padding: calc(var(--bar) + 40px) var(--gutter) 8px; order: 1; }
+  .core-track.is-mobile .core-copy .integrations { order: 5; }
+  .core-track.is-mobile .core-sheet { position: relative; inset: auto; width: auto; margin: 0 var(--gutter); order: 3; opacity: 1; }
+}

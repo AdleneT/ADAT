@@ -4,6 +4,7 @@ import { CHAPTERS, pad2 } from '@/data/chapters'
 import { OSName } from '@/os/OSName'
 import { Desktop } from '@/chapters/01-desktop/Desktop'
 import { Chaos } from '@/chapters/02-chaos/Chaos'
+import { Core } from '@/chapters/04-core/Core'
 import { Configurator } from '@/chapters/03-config/Configurator'
 import { InstallForm } from '@/os/InstallForm'
 
@@ -65,24 +66,18 @@ export function Chapters() {
         />
       </section>
 
-      <section className="chap chap-core" data-track="noyau" id="noyau" aria-labelledby="t-core">
-        <Label id="noyau" />
-        <h2 id="t-core" className="title">Un noyau solide, <span className="ink-mute">hébergé en France.</span></h2>
-        <div className="core-grid">
-          <dl className="spec">
-            <div><dt className="mono-caps">Hébergement</dt><dd>Serveurs en France, sauvegardes quotidiennes.</dd></div>
-            <div><dt className="mono-caps">RGPD</dt><dd>Vos données restent les vôtres. Export complet à tout moment.</dd></div>
-            <div><dt className="mono-caps">Synchronisation</dt><dd>Toute l’équipe voit la même information, en temps réel.</dd></div>
-            <div><dt className="mono-caps">Accès</dt><dd>Rôles par personne : admin, commercial, technicien, lecture seule.</dd></div>
-            <div><dt className="mono-caps">Facture électronique</dt><dd>Factur-X EN 16931, envoi par une plateforme agréée.</dd></div>
-          </dl>
-          <div className="integrations">
-            <p className="mono-caps">Se branche à vos outils</p>
-            <ul>
-              {INTEGRATIONS.map((i) => <li key={i} className="mono-caps">{i}</li>)}
-            </ul>
-          </div>
-        </div>
+      <section className="chap-wrap chap-wrap-core" data-track="noyau" id="noyau" aria-labelledby="t-core">
+        <Core
+          label={<Label id="noyau" />}
+          title={<>Un noyau solide, <span className="ink-mute">hébergé en France.</span></>}
+          spec={[
+            { k: 'Hébergement et RGPD', v: 'Serveurs en France, sauvegardes quotidiennes. Vos données restent les vôtres, export complet à tout moment.' },
+            { k: 'Sécurité', v: 'Rôles par personne : admin, commercial, technicien, lecture seule. Connexions chiffrées.' },
+            { k: 'Synchronisation', v: 'Toute l’équipe voit la même information, en temps réel.' },
+            { k: 'Facture électronique', v: 'Factur-X EN 16931, envoi par une plateforme agréée.' },
+          ]}
+          integrations={INTEGRATIONS}
+        />
       </section>
 
       <section className="chap chap-inst" data-track="installation" id="installation" aria-labelledby="t-inst">
