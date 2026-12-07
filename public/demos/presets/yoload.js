@@ -1,6 +1,6 @@
 /* Instance « YOLOAD » : studio créatif, suivi de l'avancement des projets du studio. Charte par défaut d'ADAT (non chartée). */
 window.ADAT_PRESET={
-  key:'adat-yoload-v5',
+  key:'adat-yoload-v6',
   css:`.demo{display:none}`,
   title:'YOLOAD · CRM ADAT',
   team:[{nom:'Youssouph',job:'CTO'},{nom:'Loïc',job:'CTT'},{nom:'Adlene',job:'DA'},{nom:'Ewan',job:'Alternant'}],
@@ -10,7 +10,7 @@ window.ADAT_PRESET={
     const desk=[];const F=o=>{const it=Object.assign({id:uid(),x:null,y:null,parent:null,text:''},o);desk.push(it);return it};
     ['cam','hug','ine','mal'].forEach(u=>{['KIess','Oupi','No Paper Please','Amane Conciergerie','Francky Franck','CRM ADAT'].forEach(n=>F({type:'folder',name:n,owner:u}));F({type:'smart',name:'Tâches en retard',rule:'late',owner:u})});
     s.desk=desk;
-    s.prefs={cam:DEF_PREFS({widgets:['projets','agenda','team','tasks']}),hug:DEF_PREFS({wall:'lagune',widgets:['projets','agenda','tasks']}),ine:DEF_PREFS({wall:'aurore',widgets:['projets','agenda','tasks']}),mal:DEF_PREFS({wall:'graphite',widgets:['projets','tasks','agenda']})};
+    s.prefs={cam:DEF_PREFS({wall:'meta',widgets:['projets','agenda','team','tasks']}),hug:DEF_PREFS({wall:'meta',widgets:['projets','agenda','tasks']}),ine:DEF_PREFS({wall:'meta',widgets:['projets','agenda','tasks']}),mal:DEF_PREFS({wall:'meta',widgets:['projets','tasks','agenda']})};
     return s},
   after(s,{uid,dPlus}){
     s.mods.projets=true;s.mods.temps=true;s.gm={};s.inbox=[];s.recv=[];s.resa=[];s.interv=[];s.stock=[];s.moves=[];s.notifs=[];s.timers={};
