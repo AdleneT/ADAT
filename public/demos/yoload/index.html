@@ -351,9 +351,9 @@ body.unlocking #desk,body.unlocking .dock{animation:deskin .7s cubic-bezier(.2,.
 </style>
 <style>.demo{display:none}</style>
 <script>
-/* Instance « YOLOAD » : studio créatif, suivi de l'avancement des projets KIess, Oupi et No Paper Please. Charte par défaut d'ADAT (non chartée). */
+/* Instance « YOLOAD » : studio créatif, suivi de l'avancement des projets du studio. Charte par défaut d'ADAT (non chartée). */
 window.ADAT_PRESET={
-  key:'adat-yoload-v2',
+  key:'adat-yoload-v3',
   css:`.demo{display:none}`,
   title:'YOLOAD · CRM ADAT',
   team:[{nom:'Youssouph',job:'CTO'},{nom:'Loïc',job:'CTT'},{nom:'Adlene',job:'DA'},{nom:'Ewan',job:'Alternant'}],
@@ -362,7 +362,7 @@ window.ADAT_PRESET={
     /* Uniquement des informations réelles : aucun contact, affaire, tâche, rendez-vous, document ni message simulé. */
     Object.assign(s,{c:[],deals:[],tasks:[],events:[],docs:[],inbox:[],recv:[],notifs:[],seq:{devis:1,facture:1,avoir:1},goal:0,noDemo:true,brand:'YOLOAD'});
     const desk=[];const F=o=>{const it=Object.assign({id:uid(),x:null,y:null,parent:null,text:''},o);desk.push(it);return it};
-    ['cam','hug','ine','mal'].forEach(u=>{['KIess','Oupi','No Paper Please'].forEach(n=>F({type:'folder',name:n,owner:u}));F({type:'smart',name:'Tâches en retard',rule:'late',owner:u})});
+    ['cam','hug','ine','mal'].forEach(u=>{['KIess','Oupi','No Paper Please','Amane Conciergerie','Francky Franck','CRM ADAT'].forEach(n=>F({type:'folder',name:n,owner:u}));F({type:'smart',name:'Tâches en retard',rule:'late',owner:u})});
     s.desk=desk;
     s.prefs={cam:DEF_PREFS({widgets:['projets','agenda','team','tasks']}),hug:DEF_PREFS({wall:'lagune',widgets:['projets','agenda','tasks']}),ine:DEF_PREFS({wall:'aurore',widgets:['projets','agenda','tasks']}),mal:DEF_PREFS({wall:'graphite',widgets:['projets','tasks','agenda']})};
     return s},
@@ -371,21 +371,29 @@ window.ADAT_PRESET={
     s.roles={cam:'admin',hug:'admin',ine:'admin',mal:'tech'};
     /* KIess et Oupi : relevé réel des dépôts git au 7 déc. 2026 (node scripts/git-stats.mjs). Les étapes restantes de KIess viennent de LAUNCH_TODO.md, sans date tant que l'équipe ne les a pas fixées. */
     const J=(t,d,u,done)=>({t,d,u:u||'',done:!!done,dd:done?d:''});
-    const kiess={id:uid(),t:'KIess',tag:'App de rencontre à l’aveugle · iOS et Android',cid:'',st:'run',phase:'beta',u:'cam',start:'2026-01-05',end:'',budget:0,note:'Version 1.1.0 en test TestFlight, fiche App Store prête. Restent les comptes et réglages de production (voir LAUNCH_TODO.md du dépôt).',created:'2026-01-05',
-      ms:[J('Premier commit du monorepo (API, app, site)','2026-01-05','cam',1),J('Vérification avant lancement : sécurité, inscription, tests','2026-11-18','cam',1),J('Version 1.1.0, style Liquid Glass','2026-11-22','cam',1),J('Test TestFlight ouvert (build 16)','2026-11-27','cam',1),J('Fiche App Store : 5 visuels et textes','2026-12-04','cam',1),J('QG de l’équipe dans l’admin','2026-12-05','',1),
-        J('Stockage photos et audio en production (S3)',''),J('Produits d’achat intégré dans App Store Connect et Play Console',''),J('Prix et webhook Stripe',''),J('Textes légaux relus par un avocat',''),J('Compte de test pour la revue Apple',''),J('Soumission à la revue Apple',''),J('Publication sur les stores','')],
-      kpis:[{l:'PR ouvertes',v:18,g:0}],
+    const kiess={id:uid(),t:'KIess',tag:'App de rencontre à l’aveugle · iOS et Android',cid:'',st:'run',phase:'beta',u:'cam',start:'2026-01-05',end:'2027-01-18',budget:0,note:'En vérification chez Apple. Sortie officielle prévue le 18 janvier 2027.',created:'2026-01-05',
+      ms:[J('Premier commit du monorepo (API, app, site)','2026-01-05','cam',1),J('Vérification avant lancement : sécurité, inscription, tests','2026-11-18','cam',1),J('Version 1.1.0, style Liquid Glass','2026-11-22','cam',1),J('Test TestFlight ouvert (build 16)','2026-11-27','cam',1),J('Fiche App Store : 5 visuels et textes','2026-12-04','cam',1),J('QG de l’équipe dans l’admin','2026-12-05','',1),J('Soumission à la vérification Apple','',null,1),
+        J('Disponible sur l’App Store','2026-12-13'),J('Envoi aux proches et à quelques testeurs pour retours et modifs',''),J('Back-end de KIESS Show terminé',''),J('Stratégie pubs Reels et scénarios pour les réseaux','','ine'),J('Podcast préparé : tournage, invités, trame','','ine'),J('Partenariats','','ine'),J('Concours sur les réseaux (lots : voyage aux Maldives, Porsche Purosangue)',''),J('Sortie officielle','2027-01-18')],
+      kpis:[{l:'Bêta-testeurs',v:null,g:100},{l:'PR ouvertes',v:18,g:0}],
       git:{src:'kiess-app/kiess',at:'2026-12-07',last:'2026-12-05',c30:217,weeks:[0,78,22,5,0,0,4,25,37,61,91,19],by:[['Youssouph Camara',168],['Adlen',34],['Claude',15]]}};
     const oupi={id:uid(),t:'Oupi',tag:'App éducative pour les 3-5 ans · Flutter',cid:'',st:'run',phase:'conception',u:'ine',start:'2026-11-04',end:'',budget:0,note:'Prototype Flutter en architecture hexagonale. Design de référence : GDD du 4 nov. 2026.',created:'2026-11-04',
-      ms:[J('GDD et prototype Flutter','2026-11-04','ine',1),J('Accueil animé, mode dodo, espace parents, première chanson','2026-11-05','ine',1),J('Version web pour tester sur téléphone','2026-11-06','ine',1),J('Architecture hexagonale','2026-11-09','cam',1),
-        J('Design du parc et des chansons',''),J('Catalogue d’épisodes complet',''),J('Bêta avec des familles',''),J('Publication sur les stores','')],
+      ms:[J('GDD et prototype Flutter','2026-11-04','ine',1),J('Accueil animé, mode dodo, espace parents, première chanson','2026-11-05','ine',1),J('Version web pour tester sur téléphone','2026-11-06','ine',1),J('Architecture hexagonale','2026-11-09','cam',1),J('Finaliser l’app','')],
       kpis:[],
       git:{src:'AdleneT/oupi-app',at:'2026-12-07',last:'2026-11-09',c30:1,weeks:[0,0,0,0,0,0,0,4,0,0,0,0],by:[['Youssouph Camara',1]]}};
-    const npp={id:uid(),t:'No Paper Please',tag:'Automatisation pour artistes et labels',cid:'',st:'run',phase:'lancement',u:'',start:'',end:'',budget:0,note:'V1 disponible et fonctionnelle. Objectifs suivants à venir.',created:'2026-12-07',
-      ms:[J('V1 disponible et fonctionnelle','',null,1)],kpis:[]};
-    s.gm.projets=[kiess,oupi,npp];
+    const npp={id:uid(),t:'No Paper Please',tag:'Automatisation pour artistes et labels',cid:'',st:'run',phase:'lancement',u:'',start:'',end:'2027-01-31',budget:0,note:'V1 disponible et fonctionnelle. Dépôt git à venir.',created:'2026-12-07',
+      ms:[J('V1 disponible et fonctionnelle','',null,1),J('Back-end terminé','','cam'),J('Sortie de la V2','2026-12-14'),J('Automatisation du mailing',''),J('500 utilisateurs','2027-01-31')],
+      kpis:[{l:'Utilisateurs',v:null,g:500}]};
+    const amane={id:uid(),t:'Amane Conciergerie',tag:'Vidéo et CRM',cid:'',st:'run',phase:'dev',u:'',start:'',end:'',budget:0,note:'Projet à part entière. Dépôt git à venir.',created:'2026-12-07',
+      ms:[J('Vidéo',''),J('CRM','')],kpis:[]};
+    const franck={id:uid(),t:'Francky Franck',tag:'Collaboration sur un de ses projets',cid:'',st:'todo',phase:'idee',u:'',start:'',end:'',budget:0,note:'Franck propose de collaborer. En attente de son brief.',created:'2026-12-07',
+      ms:[J('Recevoir le brief de Franck','')],kpis:[]};
+    const adat={id:uid(),t:'CRM ADAT',tag:'CRM sur mesure en marque blanche',cid:'',st:'run',phase:'dev',u:'',start:'2026-12-06',end:'',budget:0,note:'Socle marque blanche, landing et instances clientes.',created:'2026-12-06',
+      ms:[J('Socle marque blanche et modules App Store','2026-12-06','',1),J('Landing page et démos clientes','2026-12-06','',1),J('Instance YOLOAD','2026-12-07','',1),J('Back-end : tout brancher sur un serveur',''),J('Finalisation : un maximum de fonctions, petits bugs corrigés','')],
+      kpis:[],
+      git:{src:'adlenet/adat',at:'2026-12-07',last:'2026-12-07',c30:24,weeks:[0,0,0,0,0,0,0,0,0,0,0,24],by:[['Claude',23],['AdleneT',1]]}};
+    s.gm.projets=[kiess,oupi,npp,amane,franck,adat];
     s.gm.temps=[];
-    (s.events=s.events||[]).push(...[kiess,oupi,npp].filter(p=>p.end).map(p=>({id:uid(),t:'Échéance projet · '+p.t,d:p.end,h:'18:00',cid:p.cid||'',gm:'proj-'+p.id})));
+    (s.events=s.events||[]).push(...[kiess,oupi,npp,amane,franck,adat].filter(p=>p.end).map(p=>({id:uid(),t:'Échéance projet · '+p.t,d:p.end,h:'18:00',cid:p.cid||'',gm:'proj-'+p.id})));
   },
   chat:{grp:{u:0,m:[]}}
 };
@@ -1376,7 +1384,7 @@ const healthChip=h=>`<span class="chip" style="color:${h[2]}"><i></i><span style
 const nfr=v=>(+v||0).toLocaleString('fr-FR');
 function projRing(pc,c){return `<div class="rg"><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" class="rb"/><circle cx="18" cy="18" r="15.5" class="rf" style="stroke:${c};stroke-dasharray:${(pc/100*97.4).toFixed(1)} 97.4"/></svg><b class="ringv">${pc} %</b></div>`}
 function phaseSteps(r){const i=phaseIdx(r),P=projPhases();return `<div class="phs" role="img" aria-label="Phase ${i+1} sur ${P.length} : ${esc(P[i][1])}">${P.map((p,j)=>`<span class="${r.st==='done'||j<i?'ok':j===i?'on':''}" title="${esc(p[1])}"></span>`).join('')}</div>`}
-function projKpis(r){return (r.kpis||[]).length?`<div class="pkp">${r.kpis.map(k=>{const pc=k.g?Math.min(100,Math.round((+k.v||0)/k.g*100)):0;return `<div class="fun"><span>${esc(k.l)}</span>${k.g?`<div class="bar2"><i style="width:${pc}%"></i></div>`:'<span></span>'}<b>${nfr(k.v)}${k.g?' / '+nfr(k.g):''}${k.u?' '+esc(k.u):''}</b></div>`}).join('')}</div>`:''}
+function projKpis(r){return (r.kpis||[]).length?`<div class="pkp">${r.kpis.map(k=>{const pc=k.g?Math.min(100,Math.round((+k.v||0)/k.g*100)):0;return `<div class="fun"><span>${esc(k.l)}</span>${k.g?`<div class="bar2"><i style="width:${pc}%"></i></div>`:'<span></span>'}<b>${k.v==null||k.v===''?'—':nfr(k.v)}${k.g?' / '+nfr(k.g):''}${k.u?' '+esc(k.u):''}</b></div>`}).join('')}</div>`:''}
 function projGit(r){const g=r.git;if(!g)return '';const mx=Math.max(1,...g.weeks);return `<div class="pgit"><div class="wpt"><span>Code · <b>${g.c30}</b> commit${g.c30>1?'s':''} sur 30 jours</span><span>dernier le ${fday(g.last)}</span></div><div class="spk" role="img" aria-label="Commits par semaine sur 12 semaines : ${g.weeks.join(', ')}">${g.weeks.map(n=>`<i style="height:${Math.max(n?12:4,Math.round(n/mx*100))}%;${n?'':'opacity:.35'}" title="${n} commit${n>1?'s':''}"></i>`).join('')}</div><small>${esc(g.src)} · relevé du ${fday(g.at)}${g.by&&g.by.length?' · '+g.by.slice(0,3).map(x=>esc(x[0].split(' ')[0])+' '+x[1]).join(', '):''}</small></div>`}
 function projCard(r,sel){const h=projHealth(r),pc=projPc(r),nx=projNext(r),ms=r.ms||[];const tps=(S.gm.temps||[]).filter(t=>t.proj===r.id);
   const who=[...new Set([r.u,...ms.map(m=>m.u),...tps.map(t=>t.u)].filter(Boolean))];const hrs=tps.filter(t=>t.d>=dPlus(-29)).reduce((s,t)=>s+(+t.h||0),0);const c=cOf(r.cid);
@@ -1402,7 +1410,7 @@ gmReg('projets',{t:'Projets',c:'#5856d6',cat:'univ',for:'Agences, artisans, cons
   detail(r){const ms=r.ms||[];const tps=(S.gm.temps||[]).filter(t=>t.proj===r.id);const h=tps.reduce((s,t)=>s+(+t.h||0),0),cost=tps.reduce((s,t)=>s+(+t.h||0)*(+t.rate||0),0);const pc=r.budget?Math.round(cost/r.budget*100):0;
     return `<h4>Jalons</h4><div class="lst">${ms.map((m,i)=>`<label class="wtask"><input type="checkbox" data-cmd="ms-tog" data-id="${r.id}|${i}" ${m.done?'checked':''}><span style="${m.done?'text-decoration:line-through;color:var(--ink2)':''}">${esc(m.t)}${m.u?' '+av(m.u):''}</span><span class="due${!m.done&&m.d<dPlus(0)?' late':''}">${m.d?fday(m.d):''}</span><button class="ib" data-cmd="ms-del" data-id="${r.id}|${i}" aria-label="Supprimer">✕</button></label>`).join('')||'<div class="hint">Aucun jalon.</div>'}</div>
     <form class="form" data-form="ms" data-id="${r.id}" style="margin-top:6px"><label class="f" style="grid-column:span 2">Nouveau jalon<input class="in" name="t" required placeholder="Ex. Validation des maquettes"></label><label class="f">Date<input class="in" type="date" name="d"></label><label class="f">Qui<select class="in" name="u">${tOpts(S.me)}</select></label><div style="display:flex;align-items:end"><button class="btn">Ajouter</button></div></form>
-    <h4>Indicateurs</h4><div class="lst">${(r.kpis||[]).map((k,i)=>`<div class="row"><span>${esc(k.l)}${k.g?` <span class="mute">objectif ${nfr(k.g)}${k.u?' '+esc(k.u):''}</span>`:''}</span><span style="display:flex;gap:6px;align-items:center"><input class="in" type="number" step="any" style="width:110px" value="${esc(k.v)}" data-kpiv="${r.id}|${i}" aria-label="Valeur de ${esc(k.l)}"><button class="ib" data-cmd="kpi-del" data-id="${r.id}|${i}" aria-label="Supprimer">✕</button></span></div>`).join('')||'<div class="hint">Ajoutez ce qui mesure la concrétisation : inscrits en bêta, écrans livrés, utilisateurs, chiffre d’affaires…</div>'}</div>
+    <h4>Indicateurs</h4><div class="lst">${(r.kpis||[]).map((k,i)=>`<div class="row"><span>${esc(k.l)}${k.g?` <span class="mute">objectif ${nfr(k.g)}${k.u?' '+esc(k.u):''}</span>`:''}</span><span style="display:flex;gap:6px;align-items:center"><input class="in" type="number" step="any" style="width:110px" value="${esc(k.v==null?'':k.v)}" placeholder="À renseigner" data-kpiv="${r.id}|${i}" aria-label="Valeur de ${esc(k.l)}"><button class="ib" data-cmd="kpi-del" data-id="${r.id}|${i}" aria-label="Supprimer">✕</button></span></div>`).join('')||'<div class="hint">Ajoutez ce qui mesure la concrétisation : inscrits en bêta, écrans livrés, utilisateurs, chiffre d’affaires…</div>'}</div>
     <form class="form" data-form="kpi" data-id="${r.id}" style="margin-top:6px"><label class="f" style="grid-column:span 2">Indicateur<input class="in" name="l" required placeholder="Ex. Inscrits en bêta"></label><label class="f">Valeur<input class="in" type="number" step="any" name="v" value="0"></label><label class="f">Objectif<input class="in" type="number" step="any" name="g"></label><div style="display:flex;align-items:end"><button class="btn">Ajouter</button></div></form>
     <h4>Temps et budget</h4>${S.mods.temps?`<div class="fun"><span>${hrsFmt(h)} passées</span><div class="bar2"><i style="width:${Math.min(100,pc)}%;${pc>100?'background:var(--bad)':''}"></i></div><b>${eur(cost)}${r.budget?' / '+eur(r.budget):''}</b></div>${pc>90?`<p class="hint" style="color:var(--bad)">Attention : ${pc} % du budget consommé.</p>`:''}<button class="btn sm" data-cmd="proj-time" data-id="${r.id}">Saisir du temps sur ce projet</button>`:'<p class="hint">Installez le module Pointage pour suivre le temps passé et le budget consommé.</p>'}`},
   actions:[{id:'quote',l:'Faire un devis',show:r=>r.cid,run:r=>{const d={t:r.t,m:r.budget,cid:r.cid,id:''};newQuote(r.cid,d)}},{id:'bill',l:'Facturer le temps du projet',show:r=>S.mods.temps&&(S.gm.temps||[]).some(t=>t.proj===r.id&&t.bill&&!t.billed),run:r=>{const L=gmL('temps').filter(t=>t.proj===r.id&&t.bill&&!t.billed);let d;commit('Facturer le projet',s=>{const ids=new Set(L.map(x=>x.id));d=draftInvoice(s,r.cid,L.map(t=>({d:r.t+' : '+(t.desc||'temps passé')+' ('+fday(t.d)+')',q:+t.h||0,p:+t.rate||0})));s.gm.temps.forEach(t=>{if(ids.has(t.id))t.billed=true})});openWin('quote',d.id)}}],
