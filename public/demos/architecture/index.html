@@ -484,9 +484,9 @@ const onDesk=()=>mine().filter(d=>(d.ds||0)===(UI.desk||0));
 const MEM=new Map(),URLS={};
 let DBP;try{DBP=new Promise(res=>{const r=indexedDB.open(PRE?PRE.key+'-files':'crmos-master-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)})}catch(e){DBP=Promise.resolve(null)}
 function idb(mode,fn){return DBP.then(db=>{if(!db)return undefined;return new Promise(res=>{try{const tx=db.transaction('f',mode);const rq=fn(tx.objectStore('f'));tx.oncomplete=()=>res(rq.result);tx.onerror=()=>res(undefined)}catch(e){res(undefined)}})})}
-const putBlob=(k,b)=>{MEM.set(k,b);return idb('readwrite',s=>s.put(b,k))};
-const getBlob=k=>MEM.has(k)?Promise.resolve(MEM.get(k)):idb('readonly',s=>s.get(k));
-const delBlob=k=>{MEM.delete(k);return idb('readwrite',s=>s.delete(k))};
+const putBlob=(k,b)=>{MEM.set(k,b);const p=idb('readwrite',s=>s.put(b,k));if(CLOUD)p.then(()=>CLOUD.upFile(k));return p};
+const getBlob=k=>MEM.has(k)?Promise.resolve(MEM.get(k)):idb('readonly',s=>s.get(k)).then(b=>b||(CLOUD?CLOUD.getFile(k):b));
+const delBlob=(k,localOnly)=>{MEM.delete(k);if(CLOUD&&!localOnly)CLOUD.delFile(k);return idb('readwrite',s=>s.delete(k))};
 function hydrate(){document.querySelectorAll('[data-thumb],[data-pdf],[data-blob]').forEach(el=>{const id=el.dataset.thumb||el.dataset.pdf||el.dataset.blob;
   const set=u=>{if(el.dataset.blob){if(el.getAttribute('href')!==u)el.href=u}else if(el.getAttribute('src')!==u)el.src=u};
   if(URLS[id])return set(URLS[id]);getBlob(id).then(b=>{if(!b)return;URLS[id]=URLS[id]||URL.createObjectURL(b);set(URLS[id])})})}
@@ -753,8 +753,9 @@ file(w){const f=S.desk.find(x=>x.id===w.arg);if(!f)return '<div class="empty">Ce
   <div class="rem"><label class="f">Me le rappeler le<input class="in" type="date" data-remind="${f.id}" value="${esc(f.remind||'')}"></label><span>${f.remind?'Une tâche de rappel est programmée dans Tâches. Videz la date pour l’annuler.':'Choisissez une date : une tâche de rappel est créée toute seule dans Tâches.'}</span></div>`},
 settings(){const p=pref(),tab=UI.setTab,me=tm(S.me);
   if(ADMIN_TABS.includes(tab)&&!can('settings')){UI.setTab='bureau';return VIEWS.settings()}
-  const tabs=`<div class="tabs" role="tablist">${[['bureau','Mon bureau'],['comptes','Comptes'],['marque','Marque'],['factu','Facturation'],['champs','Champs'],['modules','Modules'],['auto','Automatisations'],['equipe','Équipe'],['donnees','Données']].filter(([k])=>can('settings')||!ADMIN_TABS.includes(k)).map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-cmd="settab:${k}">${l}</button>`).join('')}</div>`;
+  const tabs=`<div class="tabs" role="tablist">${[['bureau','Mon bureau'],['comptes','Comptes'],['marque','Marque'],['factu','Facturation'],['champs','Champs'],['modules','Modules'],['auto','Automatisations'],['equipe','Équipe'],['donnees','Données']].concat(CLOUD?[['cloud','Cloud']]:[]).filter(([k])=>can('settings')||!ADMIN_TABS.includes(k)).map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-cmd="settab:${k}">${l}</button>`).join('')}</div>`;
   if(tab==='marque')return tabs+`<form class="form" data-form="brand" style="grid-template-columns:1fr"><label class="f">Nom affiché dans la barre de menus<input class="in" name="brand" value="${esc(S.brand)}"></label><label class="f">Couleur de la marque<input class="in" name="accent" type="color" value="${esc(S.accent)}" style="padding:3px;height:40px"></label><div><button class="btn p">Appliquer à toute l’équipe</button></div></form><p class="hint">Ces réglages habillent le CRM aux couleurs de chaque client. Chaque utilisateur peut ensuite choisir sa propre couleur dans « Mon bureau ».</p>`;
+  if(tab==='cloud'&&CLOUD)return tabs+CLOUD.settingsHTML();
   if(tab==='champs')return tabs+cfSettings();
   if(tab==='equipe')return tabs+teamSettings();
   if(tab==='modules')return tabs+modSettings();
@@ -2087,29 +2088,35 @@ document.addEventListener('keydown',e=>{const mod=e.metaKey||e.ctrlKey,k=e.key.t
 addEventListener('resize',()=>{if(UI.tour!=null)setTimeout(()=>tourShow(UI.tour),50);UI.wins.forEach(w=>{if(w.snap){const el=document.querySelector(`.win[data-w="${w.id}"]`);if(el)Object.assign(el.style,snapRect(w.snap))}});renderDesk();hydrate();const n=maxTabs();if(UI.open.length>n){UI.open=UI.open.slice(0,n);renderChat()}});
 setInterval(()=>{if(!UI.menu)renderMB();const c=$('#wclock');if(c)c.textContent=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})},20000);
 /* Nettoyage des fichiers supprimés lors d'une session précédente */
-idb('readonly',s=>s.getAllKeys()).then(keys=>{(keys||[]).forEach(k=>{k=String(k);if(k.startsWith('wall-')){const u=k.slice(5);if(!(S.prefs[u]&&S.prefs[u].wallImg))delBlob(k)}else if(!S.desk.some(d=>d.id===k))delBlob(k)})});
+idb('readonly',s=>s.getAllKeys()).then(keys=>{(keys||[]).forEach(k=>{k=String(k);if(k.startsWith('wall-')){const u=k.slice(5);if(!(S.prefs[u]&&S.prefs[u].wallImg))delBlob(k,1)}else if(!S.desk.some(d=>d.id===k))delBlob(k,1)})});
 if(FRESH&&PRE&&PRE.after){try{PRE.after(S,{uid,dPlus,gmSeedIfEmpty,GMOD})}catch(e){console.warn(e)}save()}
 /* ----- Cloud ADAT (Supabase) : un compte par membre et données partagées, avec repli dans le navigateur -----
    Activé quand le préréglage fournit cloud:{url,key,ws} (clé publishable ou anon, jamais la clé secrète).
-   Chaque rubrique de S (contacts, affaires, tâches…) et le chat sont une ligne de la table adat_docs.
-   Les modifications restent dans le navigateur et partent dès que le réseau revient ; deux personnes qui
-   modifient la même rubrique sont fusionnées élément par élément (par id). */
+   Chaque rubrique de S (contacts, affaires, tâches…) et le chat sont une ligne de la table adat_docs ;
+   les fichiers du bureau vont dans le bucket privé adat-files. Les droits (admin, membre, lecture) sont
+   appliqués par la base (supabase/*.sql). Hors ligne, tout reste dans le navigateur et repart ensuite ;
+   deux personnes qui modifient la même rubrique sont fusionnées élément par élément (par id). */
 const CC=(PRE&&PRE.cloud)||null;
 if(CC&&CC.url&&CC.key&&CC.ws)CLOUD=(()=>{
   const BASE=CC.url.replace(/\/+$/,''),WS=CC.ws,SK='adat-cloud:'+WS,LOCAL=['me','v'],enc=encodeURIComponent;
   const rd=k=>{try{return JSON.parse(localStorage.getItem(SK+k))}catch(e){return null}},wr=(k,v)=>{try{v==null?localStorage.removeItem(SK+k):localStorage.setItem(SK+k,JSON.stringify(v))}catch(e){}};
-  let sess=rd(':session'),st=rd(':sync')||{},base=st.base||{},cursor=st.cursor||null,member=rd(':member');
-  let busy=false,again=false,tmr=null,lerr='',typed='',state='ok',deferred=false,warned=false;
-  const C={get member(){return sess&&member||null},get needLogin(){return !sess||!member}};
-  const keep=()=>wr(':sync',{base,cursor});
+  let sess=rd(':session'),st=rd(':sync')||{},base=st.base||{},cursor=st.cursor||null,member=rd(':member'),role=rd(':role')||'membre',ups=rd(':up')||[];
+  let busy=false,again=false,tmr=null,lerr='',typed='',state='ok',deferred=false,warned=false,lastOk=null,ro=false;
+  const C={get member(){return sess&&member||null},get needLogin(){return !sess||!member},get role(){return role}};
+  const keep=()=>wr(':sync',{base,cursor}),canWrite=()=>role!=='lecture';
+  const fail=(m,o)=>Object.assign(new Error(m),o||{});
   /* --- Authentification (Supabase Auth, e-mail + mot de passe) --- */
-  async function auth(grant,body){let r;try{r=await fetch(BASE+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:CC.key,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){const x=new Error('Pas de connexion au serveur.');x.net=true;throw x}
-    const j=await r.json().catch(()=>({}));if(!r.ok){const x=new Error(/invalid/i.test(j.error_description||j.msg||j.error||'')?'E-mail ou mot de passe incorrect.':(j.error_description||j.msg||'Connexion refusée.'));x.status=r.status;throw x}
-    sess={at:j.access_token,rt:j.refresh_token,exp:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),email:(j.user&&j.user.email||'').toLowerCase()};wr(':session',sess);return sess}
-  async function token(){if(!sess)throw new Error('non connecté');if(sess.exp-60<Date.now()/1000){try{await auth('refresh_token',{refresh_token:sess.rt})}catch(e){if(!e.net)expired();throw e}}return sess.at}
-  function expired(){sess=null;wr(':session',null);if(!UI.locked)lockTo(S.me);else renderLock();toast('Session expirée, reconnectez-vous.')}
-  async function api(path,opt={}){const t=await token();let r;try{r=await fetch(BASE+'/rest/v1/'+path,{...opt,headers:{apikey:CC.key,Authorization:'Bearer '+t,'Content-Type':'application/json',...(opt.headers||{})}})}catch(e){const x=new Error('hors ligne');x.net=true;throw x}
-    if(r.status===401){expired();throw new Error('session expirée')}if(!r.ok)throw new Error('Cloud : '+r.status+' '+(await r.text()).slice(0,200));return r.status===204||r.status===201?null:r.json()}
+  async function auth(grant,body){let r;try{r=await fetch(BASE+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:CC.key,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw fail('Pas de connexion au serveur.',{net:true})}
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw fail(/invalid/i.test(j.error_description||j.msg||j.error||'')?'E-mail ou mot de passe incorrect.':(j.error_description||j.msg||'Connexion refusée.'),{status:r.status});
+    sess={at:j.access_token,rt:j.refresh_token,exp:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),email:(j.user&&j.user.email||'').toLowerCase()};wr(':session',sess);
+    if(sock&&sock.readyState===1)sock.send(JSON.stringify({topic:TOPIC,event:'access_token',payload:{access_token:sess.at},ref:String(++ref)}));return sess}
+  async function token(){if(!sess)throw fail('non connecté');if(sess.exp-60<Date.now()/1000){try{await auth('refresh_token',{refresh_token:sess.rt})}catch(e){if(!e.net)expired();throw e}}return sess.at}
+  function expired(){sess=null;wr(':session',null);stopRT();if(!UI.locked)lockTo(S.me);else renderLock();toast('Session expirée, reconnectez-vous.')}
+  async function call(url,opt={}){const t=await token();let r;try{r=await fetch(url,{...opt,headers:{apikey:CC.key,Authorization:'Bearer '+t,...(opt.headers||{})}})}catch(e){throw fail('hors ligne',{net:true})}
+    if(r.status===401){expired();throw fail('session expirée')}return r}
+  async function api(path,opt={}){const r=await call(BASE+'/rest/v1/'+path,{...opt,headers:{'Content-Type':'application/json',...(opt.headers||{})}});
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw fail(j.message||('Cloud : erreur '+r.status),{status:r.status})}const tx=await r.text();return tx?JSON.parse(tx):null}
+  const rpc=(fn,args)=>api('rpc/'+fn,{method:'POST',body:JSON.stringify(args||{})});
   /* --- État local découpé en rubriques --- */
   const keys=()=>Object.keys(S).filter(k=>!LOCAL.includes(k)).concat('_chat');
   const get=k=>k==='_chat'?CHAT:S[k],put=(k,v)=>{if(k==='_chat')CHAT=v;else if(!LOCAL.includes(k))S[k]=v};
@@ -2132,24 +2139,47 @@ if(CC&&CC.url&&CC.key&&CC.ws)CLOUD=(()=>{
     const rows=await api(q);let ch=false;
     for(const r of rows){if(!cursor||r.updated_at>cursor)cursor=r.updated_at;const rs=J(r.data);if(base[r.k]===rs)continue;
       const cur=get(r.k),cs=J(cur);
-      put(r.k,base[r.k]===undefined||cs===base[r.k]||cur===undefined?r.data:merge(JSON.parse(base[r.k]),cur,r.data));base[r.k]=rs;ch=true}
+      put(r.k,base[r.k]===undefined||cs===base[r.k]||cur===undefined||!canWrite()?r.data:merge(JSON.parse(base[r.k]),cur,r.data));base[r.k]=rs;ch=true}
     keep();if(ch)repaint();return rows.length}
   async function push(){const rows=[];for(const k of keys()){const v=get(k);if(v===undefined)continue;const s=J(v);if(s!==base[k])rows.push({ws:WS,k,data:v,s})}
-    if(!rows.length)return;await api('adat_docs?on_conflict=ws,k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows.map(({s,...r})=>r))});
+    if(!rows.length)return;
+    if(!canWrite()){rows.forEach(r=>{if(base[r.k]!==undefined)put(r.k,JSON.parse(base[r.k]))});repaint();if(!ro){ro=true;toast('Accès en lecture seule : les modifications ne sont pas enregistrées.')}return}
+    await api('adat_docs?on_conflict=ws,k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows.map(({s,...r})=>r))});
     rows.forEach(r=>{base[r.k]=r.s});keep()}
   async function sync(){if(!sess||!member)return;if(busy){again=true;return}busy=true;
-    try{await pull();await push();if(state!=='ok'&&warned)toast('Cloud : synchronisé');state='ok';warned=false}
-    catch(e){state='err';console.warn('[ADAT cloud]',e);if(!warned&&sess){warned=true;toast(e.net?'Hors ligne : vos modifications restent sur cet appareil.':'Synchronisation impossible pour le moment.')}}
+    try{await pull();await push();await flushUps();if(state!=='ok'&&warned)toast('Cloud : synchronisé');state='ok';warned=false;lastOk=new Date()}
+    catch(e){state='err';console.warn('[ADAT cloud]',e);if(!warned&&sess){warned=true;toast(e.net?'Hors ligne : vos modifications restent sur cet appareil.':'Synchronisation impossible : '+e.message)}}
     busy=false;if(again){again=false;sync()}}
-  C.dirty=()=>{clearTimeout(tmr);tmr=setTimeout(sync,900)};
+  C.dirty=()=>{clearTimeout(tmr);tmr=setTimeout(sync,700)};
+  /* --- Temps réel (Supabase Realtime) : un changement d'un collègue déclenche une synchro immédiate --- */
+  const TOPIC='realtime:adat-'+WS;let sock=null,hb=null,rtT=null,ref=0,live=false;
+  function startRT(){if(sock||!sess||!member||!('WebSocket' in window))return;clearTimeout(rtT);
+    try{sock=new WebSocket(BASE.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+enc(CC.key)+'&vsn=1.0.0')}catch(e){sock=null;return}
+    const s=sock;s.onopen=async()=>{let t;try{t=await token()}catch(e){return s.close()}
+      s.send(JSON.stringify({topic:TOPIC,event:'phx_join',payload:{config:{broadcast:{self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'adat_docs',filter:'ws=eq.'+WS}],private:false},access_token:t},ref:String(++ref)}));
+      hb=setInterval(()=>{if(s.readyState===1)s.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++ref)}))},25000)};
+    s.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+      if(m.topic===TOPIC&&m.event==='phx_reply'&&m.payload)live=m.payload.status==='ok';
+      if(m.event==='postgres_changes'){clearTimeout(tmr);tmr=setTimeout(sync,150)}
+      if(m.event==='system'&&m.payload&&m.payload.status==='error')live=false};
+    s.onclose=()=>{clearInterval(hb);if(sock===s)sock=null;live=false;if(sess&&member)rtT=setTimeout(startRT,5000)}}
+  function stopRT(){clearTimeout(rtT);const s=sock;sock=null;live=false;if(s)try{s.close()}catch(e){}}
+  /* --- Fichiers du bureau : bucket privé adat-files/<espace>/<id>, copie locale gardée --- */
+  const fileUrl=k=>BASE+'/storage/v1/object/adat-files/'+enc(WS)+'/'+enc(k);
+  async function flushUps(){if(!ups.length||!canWrite())return;for(const k of ups.slice()){const b=await idb('readonly',s=>s.get(k));
+      if(b){const r=await call(fileUrl(k),{method:'POST',headers:{'x-upsert':'true','Content-Type':b.type||'application/octet-stream'},body:b});if(!r.ok&&r.status!==409)throw fail('Envoi du fichier refusé ('+r.status+')')}
+      ups=ups.filter(x=>x!==k);wr(':up',ups)}}
+  C.upFile=k=>{if(!sess||!canWrite())return;if(!ups.includes(k)){ups.push(k);wr(':up',ups)}C.dirty()};
+  C.getFile=async k=>{if(!sess)return;try{const r=await call(BASE+'/storage/v1/object/authenticated/adat-files/'+enc(WS)+'/'+enc(k));if(!r.ok)return;const b=await r.blob();MEM.set(k,b);idb('readwrite',s=>s.put(b,k));return b}catch(e){}};
+  C.delFile=k=>{ups=ups.filter(x=>x!==k);wr(':up',ups);if(sess&&canWrite())call(fileUrl(k),{method:'DELETE'}).catch(()=>{})};
   /* --- Connexion d'un membre --- */
+  async function whoami(){const mm=await api('adat_members?ws=eq.'+enc(WS)+'&select=email,member,role');const me=(mm||[]).find(m=>m.email===sess.email);
+    if(!me||!TEAM.some(t=>t.id===me.member))return null;member=me.member;role=me.role;wr(':member',member);wr(':role',role);return me}
   async function login(email,pw){email=typed=String(email||'').trim().toLowerCase();await auth('password',{email,password:pw});
-    const mm=await api('adat_members?ws=eq.'+enc(WS)+'&select=email,member,role');const me=(mm||[]).find(m=>m.email===sess.email);
-    if(!me||!TEAM.some(t=>t.id===me.member)){sess=null;wr(':session',null);throw new Error('Ce compte n’a pas accès à cet espace.')}
-    member=me.member;wr(':member',member);
+    if(!await whoami()){sess=null;wr(':session',null);throw fail('Ce compte n’a pas accès à cet espace.')}
     if(rd(':who')!==sess.email){base={};cursor=null;keep()}wr(':who',sess.email);
-    const n=await pull();if(!n)await push();S.me=member;saveLocal()}
-  C.logout=()=>{sess=null;member=null;wr(':session',null);wr(':member',null);lerr='';UI.locked=true;renderLock()};
+    const n=await pull();if(!n&&canWrite())await push();S.me=member;saveLocal();startRT()}
+  C.logout=()=>{stopRT();sess=null;member=null;wr(':session',null);wr(':member',null);lerr='';lockTo(S.me)};
   C.loginHTML=()=>{const d=new Date();return `<div class="lock${lerr?' err':''}" role="dialog" aria-modal="true" aria-label="Connexion"><div class="lockin">
     <div class="lt">${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div><div class="ld">${esc(d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}</div>
     <div class="lb2">${esc(S.brand)}</div>
@@ -2159,9 +2189,37 @@ if(CC&&CC.url&&CC.key&&CC.ws)CLOUD=(()=>{
   C.lockHint=()=>`<div class="lhint">Connecté : ${esc(sess&&sess.email||'')} · <button type="button" class="ib" data-cloudout>Changer de compte</button></div>`;
   document.addEventListener('submit',async e=>{const f=e.target.closest('[data-cloudlogin]');if(!f)return;e.preventDefault();const b=f.querySelector('button'),fd=new FormData(f);b.disabled=true;b.textContent='Connexion…';
     try{await login(fd.get('email'),fd.get('pw'));lerr='';renderLock();unlockSlide(member)}catch(x){lerr=x.message||'Connexion impossible.';renderLock()}});
-  C.start=()=>{if(sess&&member){S.me=member;UI.lockUser=member;renderLock();sync()}
-    setInterval(()=>{if(document.visibilityState==='visible')sync()},8000);
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});addEventListener('online',sync)};
+  /* --- Réglages › Cloud : mon compte, équipe et historique (admin) --- */
+  const ROLES={admin:'Admin',membre:'Membre',lecture:'Lecture seule'};
+  const KN={c:'Contacts',deals:'Affaires',tasks:'Tâches',events:'Agenda',docs:'Devis et factures',desk:'Bureaux',prefs:'Préférences',_chat:'Messagerie d’équipe',notifs:'Notifications',co:'Facturation',projects:'Projets'};
+  const kn=k=>KN[k]||k,dt=s=>new Date(s).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  C.settingsHTML=()=>{const adm=role==='admin';setTimeout(fillPanels,0);
+    return `<h4 style="margin-top:0">Mon compte</h4><div class="lst"><div class="row"><span>${esc(sess&&sess.email||'')}</span><span class="hint">${esc(ROLES[role]||role)} · ${state==='ok'?(live?'synchronisé en temps réel':'synchronisé')+(lastOk?' à '+lastOk.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''):'hors ligne, en attente'}</span></div></div>
+    <form class="form" data-cloudform="pw" style="grid-template-columns:1fr 1fr 1fr;margin-top:10px"><label class="f">Mot de passe actuel<input class="in" type="password" name="p0" autocomplete="current-password" required></label><label class="f">Nouveau (10 caractères, majuscule, minuscule, chiffre)<input class="in" type="password" name="p1" autocomplete="new-password" minlength="10" required></label><label class="f">Confirmer<input class="in" type="password" name="p2" autocomplete="new-password" minlength="10" required></label><div><button class="btn p">Changer mon mot de passe</button> <button type="button" class="btn" data-cloudout>Se déconnecter</button></div></form>
+    ${adm?`<h4>Équipe et accès</h4><p class="hint">Qui peut se connecter à cet espace, et avec quels droits. Le compte de connexion (e-mail et mot de passe provisoire) se crée dans Supabase, rubrique Authentication › Users.</p><div data-cloudpanel="team" class="hint">Chargement…</div>
+    <h4>Historique des versions</h4><p class="hint">Chaque rubrique garde ses versions précédentes pendant 30 jours. Restaurer remplace la version actuelle pour toute l’équipe (elle reste elle-même dans l’historique).</p><div data-cloudpanel="hist" class="hint">Chargement…</div>`:''}`};
+  async function fillPanels(){const T=$('[data-cloudpanel="team"]'),H=$('[data-cloudpanel="hist"]');if(!T&&!H)return;
+    try{if(T){const mm=await api('adat_members?ws=eq.'+enc(WS)+'&select=email,member,role&order=created_at');
+      const sel=(n,o,v)=>`<select class="in" name="${n}" style="width:auto">${o.map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`,TM=TEAM.map(t=>[t.id,t.nom]),RL=Object.entries(ROLES);
+      T.className='';T.innerHTML=`<div class="lst">${mm.map(m=>`<form class="row" data-cloudform="member" style="gap:8px;flex-wrap:wrap"><input type="hidden" name="email" value="${esc(m.email)}"><span style="flex:1;min-width:180px">${esc(m.email)}</span>${sel('member',TM,m.member)}${sel('role',RL,m.role)}<button class="btn">Enregistrer</button>${m.email===sess.email?'':`<button type="button" class="btn" data-cloudact="rm" data-email="${esc(m.email)}">Retirer</button>`}</form>`).join('')}
+        <form class="row" data-cloudform="member" style="gap:8px;flex-wrap:wrap"><input class="in" type="email" name="email" placeholder="e-mail du nouveau membre" required style="flex:1;min-width:180px">${sel('member',TM,(TEAM.find(t=>!mm.some(m=>m.member===t.id))||TEAM[0]).id)}${sel('role',RL,'membre')}<button class="btn p">Ajouter</button></form></div>`}
+      if(H){const hh=await api('adat_docs_history?ws=eq.'+enc(WS)+'&select=id,k,saved_at,saved_by,replaced_at,replaced_by&order=replaced_at.desc&limit=60');
+        H.className='';H.innerHTML=hh.length?`<div class="lst">${hh.map(h=>`<div class="row"><span><b>${esc(kn(h.k))}</b> · version du ${esc(dt(h.saved_at))}${h.saved_by?' ('+esc(h.saved_by)+')':''}<br><small class="hint">remplacée le ${esc(dt(h.replaced_at))}${h.replaced_by?' par '+esc(h.replaced_by):''}</small></span><button class="btn" data-cloudact="restore" data-id="${h.id}" data-k="${esc(kn(h.k))}">Restaurer</button></div>`).join('')}</div>`:'<p class="hint">Aucune version précédente pour l’instant.</p>'}}
+    catch(e){(T||H).textContent='Impossible de charger : '+e.message}}
+  document.addEventListener('submit',async e=>{const f=e.target.closest('[data-cloudform]');if(!f)return;e.preventDefault();const fd=Object.fromEntries(new FormData(f));
+    try{if(f.dataset.cloudform==='pw'){if(fd.p1!==fd.p2)return toast('Les deux mots de passe ne correspondent pas.');
+        const r=await call(BASE+'/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:fd.p1,current_password:fd.p0})});const j=await r.json().catch(()=>({}));
+        if(!r.ok)return toast(/reauth|recent/i.test(j.msg||j.message||'')?'Pour changer le mot de passe, déconnectez-vous puis reconnectez-vous d’abord.':(j.msg||j.message||'Mot de passe refusé.'));f.reset();toast('Mot de passe changé.')}
+      else if(f.dataset.cloudform==='member'){await rpc('adat_set_member',{w:WS,p_email:fd.email,p_member:fd.member,p_role:fd.role});toast('Accès enregistré pour '+fd.email);fillPanels()}}
+    catch(x){toast(x.message)}});
+  document.addEventListener('click',async e=>{const b=e.target.closest('[data-cloudact]');if(!b)return;
+    try{if(b.dataset.cloudact==='rm'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Confirmer le retrait';return}await rpc('adat_remove_member',{w:WS,p_email:b.dataset.email});toast('Accès retiré');fillPanels()}
+      else if(b.dataset.cloudact==='restore'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Confirmer';return}b.disabled=true;await sync();await rpc('adat_restore',{hist_id:+b.dataset.id});await sync();toast(b.dataset.k+' restauré');fillPanels()}}
+    catch(x){toast(x.message)}});
+  document.addEventListener('click',e=>{if(!UI.locked&&e.target.closest('[data-cloudout]'))C.logout()});
+  C.start=()=>{if(sess&&member){S.me=member;UI.lockUser=member;renderLock();sync();startRT();whoami().then(me=>{if(!me&&sess){toast('Votre accès à cet espace a été retiré.');C.logout()}}).catch(()=>{})}
+    setInterval(()=>{if(document.visibilityState==='visible'&&(!live||Date.now()-(lastOk||0)>60000))sync()},8000);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){sync();startRT()}});addEventListener('online',()=>{sync();startRT()})};
   C.merge=merge;C.sync=sync;
   return C})();
 
