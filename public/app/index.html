@@ -352,6 +352,12 @@ body.unlocking #desk,body.unlocking .dock{animation:deskin .7s cubic-bezier(.2,.
 .ic.app{background:linear-gradient(165deg,color-mix(in srgb,var(--c) 55%,#fff) 0%,var(--c) 52%,color-mix(in srgb,var(--c) 78%,#000) 100%);border:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.35)}
 .ic.app svg{width:54%;height:54%;stroke-width:2;filter:drop-shadow(0 .5px .5px rgba(0,0,0,.18))}
 .wg h3{color:var(--ink)!important;font-size:14px!important;font-weight:650!important;letter-spacing:-.01em}
+/* Connexion au cloud ADAT */
+.clog{display:grid;gap:10px;width:min(300px,82vw)}
+.clog input{width:100%;font:inherit;font-size:15px;padding:12px 14px;border:1px solid light-dark(rgba(0,0,0,.12),rgba(255,255,255,.18));border-radius:12px;background:light-dark(rgba(255,255,255,.7),rgba(0,0,0,.35));color:var(--ink)}
+.clog button{font:inherit;font-weight:600;font-size:15px;padding:12px;border:0;border-radius:12px;background:var(--ink);color:light-dark(#fff,#000);cursor:pointer}
+.clog button:disabled{opacity:.5;cursor:wait}
+.lhint .ib{font:inherit;background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -434,7 +440,9 @@ let CHAT;try{CHAT=JSON.parse(localStorage.getItem(CKEY))}catch(e){}
 if((!CHAT||Array.isArray(CHAT))&&PRE&&PRE.chat)CHAT=PRE.chat;
 if(!CHAT||Array.isArray(CHAT))CHAT={grp:{u:1,m:[{w:'hug',t:'Le Groupe Verlaine veut revoir le volume horaire avant de signer.'},{w:'cam',t:'Ok, je regarde le devis cet après-midi.'},{w:'ine',t:'Studio Nord a validé le brief, je lance les pistes.'}]},'cam-hug':{u:1,m:[{w:'hug',t:'Tu as deux minutes pour le dossier Verlaine ?'}]},'cam-ine':{u:0,m:[{w:'ine',t:'Les maquettes Studio Nord sont dans le dossier partagé.'},{w:'cam',t:'Merci, je regarde ce soir.'}]}};
 let tt;function toast(m){if(/^Automatisation/.test(m)&&S&&S.notifs&&!/^Automatisation : (tâche|notification|message|affaire déplacée)/.test(m)){S.notifs.push({id:uid(),u:S.me,t:'Automatisation',s:m.replace(/^Automatisation : /,''),at:new Date().toISOString(),read:false});save()}let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=m;clearTimeout(tt);tt=setTimeout(()=>t.remove(),2600)}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(CKEY,JSON.stringify(CHAT))}catch(e){}};
+let CLOUD=null;/* rempli plus bas si l'instance est reliée au cloud ADAT */
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(CKEY,JSON.stringify(CHAT))}catch(e){}};
+const save=()=>{saveLocal();if(CLOUD)CLOUD.dirty()};
 const PKEY=PRE?PRE.key+'-pins':'crmos-master-pins';let PINS;try{PINS=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
 if(!PINS)PINS={cam:'1111',hug:'2222',ine:'3333',mal:'4444'};
 const savePins=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PINS))}catch(e){}};
@@ -1658,19 +1666,19 @@ async function dlFile(id){const f=S.desk.find(x=>x.id===id);if(!f)return;const b
   try{await dl.save({filename:f.name,data:b})}catch(e){const c=e&&e.code;if(c==='declined')return;toast(c==='rejected_extension'?'Ce type de fichier ne peut pas être téléchargé ici.':'Téléchargement impossible dans cette vue.')}}
 
 /* ----- Écran de verrouillage par code PIN ----- */
-function lockTo(id){UI.unlocking=false;document.body.classList.remove('unlocking');UI.locked=true;UI.lockUser=id||S.me;UI.pin='';UI.lerr='';UI.menu=null;renderMB();renderLock()}
-function renderLock(){const L=$('#lock');if(UI.unlocking)return;if(!UI.locked){L.innerHTML='';return}const u=UI.lockUser||S.me;const d=new Date();
+function lockTo(id){UI.unlocking=false;document.body.classList.remove('unlocking');UI.locked=true;UI.lockUser=(CLOUD&&CLOUD.member)||id||S.me;UI.pin='';UI.lerr='';UI.menu=null;renderMB();renderLock()}
+function renderLock(){const L=$('#lock');if(UI.unlocking)return;if(!UI.locked){L.innerHTML='';return}if(CLOUD&&CLOUD.needLogin){L.innerHTML=CLOUD.loginHTML();return}const u=(CLOUD&&CLOUD.member)||UI.lockUser||S.me;const d=new Date();
   L.innerHTML=`<div class="lock${UI.lerr?' err':''}" role="dialog" aria-modal="true" aria-label="Déverrouiller la session"><div class="lockin">
   <div class="lt">${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div><div class="ld">${esc(d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}</div>
   <div class="lb2">${esc(S.brand)}</div>
-  <div class="lusers" role="radiogroup" aria-label="Utilisateur">${TEAM.map(t=>`<button type="button" role="radio" aria-checked="${t.id===u}" class="${t.id===u?'on':''}" data-lockuser="${t.id}">${av(t.id)}<span>${esc(t.nom)}</span></button>`).join('')}</div>
+  <div class="lusers" role="radiogroup" aria-label="Utilisateur">${TEAM.filter(t=>!CLOUD||t.id===u).map(t=>`<button type="button" role="radio" aria-checked="${t.id===u}" class="${t.id===u?'on':''}" data-lockuser="${t.id}">${av(t.id)}<span>${esc(t.nom)}</span></button>`).join('')}</div>
   <div class="hint" style="color:var(--ink)">Code PIN de ${esc(tm(u).nom)}</div>
   <div class="pdots" aria-live="polite" aria-label="${UI.pin.length} chiffre(s) saisi(s) sur 4">${[0,1,2,3].map(i=>`<i class="${i<UI.pin.length?'f':''}"></i>`).join('')}</div>
   <div class="lerr" role="alert">${esc(UI.lerr)}</div>
   <div class="keys">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button type="button" class="${k==='⌫'?'nk':''}" data-key="${k}" aria-label="${k==='⌫'?'Effacer':k}">${k}</button>`:'<span></span>').join('')}</div>
-  <div class="lhint">Démo : ${TEAM.map(t=>esc(t.nom)+' '+(PINS[t.id]===({cam:'1111',hug:'2222',ine:'3333',mal:'4444'})[t.id]?PINS[t.id]:'(code modifié)')).join(', ')}. Chacun peut changer son code dans Réglages.</div></div></div>`}
+  ${CLOUD?CLOUD.lockHint():`<div class="lhint">Démo : ${TEAM.map(t=>esc(t.nom)+' '+(PINS[t.id]===({cam:'1111',hug:'2222',ine:'3333',mal:'4444'})[t.id]?PINS[t.id]:'(code modifié)')).join(', ')}. Chacun peut changer son code dans Réglages.</div>`}</div></div>`}
 function pinKey(k){if(!UI.locked)return;if(k==='⌫'){UI.pin=UI.pin.slice(0,-1);UI.lerr='';return renderLock()}if(!/^\d$/.test(k)||UI.pin.length>=4)return;UI.pin+=k;UI.lerr='';
-  if(UI.pin.length===4){const u=UI.lockUser||S.me;if(UI.pin===PINS[u]){renderLock();return unlockSlide(u)}else{UI.pin='';UI.lerr='Code incorrect, réessayez.'}}
+  if(UI.pin.length===4){const u=(CLOUD&&CLOUD.member)||UI.lockUser||S.me;if(UI.pin===PINS[u]){renderLock();return unlockSlide(u)}else{UI.pin='';UI.lerr='Code incorrect, réessayez.'}}
   renderLock()}
 function unlockSlide(u){UI.unlocking=true;const L=$('#lock'),el=L.firstElementChild;
   setTimeout(()=>{UI.locked=false;UI.pin='';UI.last=Date.now();if(u!==S.me)doSwitch(u);else render();
@@ -1895,7 +1903,7 @@ function renderChat(){const bar=$('#cbar');const tu=totalUnread();const CV=convs
 let SUPPRESS=false;
 const hideW=()=>{UI.showW=false;document.body.classList.remove('showw')};
 document.addEventListener('click',e=>{
-  if(UI.locked){const lu=e.target.closest('[data-lockuser]');if(lu){UI.lockUser=lu.dataset.lockuser;UI.pin='';UI.lerr='';return renderLock()}const k=e.target.closest('[data-key]');if(k)pinKey(k.dataset.key);return}
+  if(UI.locked){if(CLOUD&&e.target.closest('[data-cloudout]'))return CLOUD.logout();if(CLOUD&&CLOUD.needLogin)return;const lu=e.target.closest('[data-lockuser]');if(lu){UI.lockUser=lu.dataset.lockuser;UI.pin='';UI.lerr='';return renderLock()}const k=e.target.closest('[data-key]');if(k)pinKey(k.dataset.key);return}
   if(SUPPRESS){SUPPRESS=false;e.preventDefault();return}
   const mb=e.target.closest('[data-menu]');if(mb){const k=mb.dataset.menu;if(k==='widgets'&&innerWidth<700){UI.showW=!UI.showW;document.body.classList.toggle('showw',UI.showW);UI.menu=null;return renderMB()}UI.menu=UI.menu===k?null:k;return renderMB()}
   const cm=e.target.closest('[data-cmd]');if(cm&&!/^(INPUT|SELECT|TEXTAREA)$/.test(cm.tagName)){e.preventDefault();e.stopPropagation();return cmd(cm.dataset.cmd,cm)}
@@ -2034,7 +2042,7 @@ document.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null
   commit('Déplacer « '+(it.type==='postit'?'post-it':it.name)+' »',s=>{const z=s.desk.find(q=>q.id===d.id);z.x=x;z.y=y})});
 /* Raccourcis clavier */
 document.addEventListener('keydown',e=>{const mod=e.metaKey||e.ctrlKey,k=e.key.toLowerCase();
-  if(UI.locked){if(/^\d$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('⌫');else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=TEAM.findIndex(t=>t.id===(UI.lockUser||S.me));UI.lockUser=TEAM[(i+(e.key==='ArrowRight'?1:TEAM.length-1))%TEAM.length].id;UI.pin='';renderLock()}e.preventDefault();return}
+  if(UI.locked){if(CLOUD&&CLOUD.needLogin)return;if(/^\d$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('⌫');else if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&!CLOUD){const i=TEAM.findIndex(t=>t.id===(UI.lockUser||S.me));UI.lockUser=TEAM[(i+(e.key==='ArrowRight'?1:TEAM.length-1))%TEAM.length].id;UI.pin='';renderLock()}e.preventDefault();return}
   if(mod&&e.ctrlKey&&k==='q'){e.preventDefault();return lockTo(S.me)}const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if(e.ctrlKey&&!e.metaKey&&!typing&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();if(e.shiftKey&&e.key==='ArrowRight')return cmd('desk-move');return goDesk(UI.desk+(e.key==='ArrowRight'?1:-1),e.key==='ArrowRight'?1:-1)}
   if(UI.tour!=null){if(e.key==='Escape'){e.preventDefault();return tourShow(null)}if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();return tourShow(UI.tour+1)}if(e.key==='ArrowLeft'){e.preventDefault();return tourShow(Math.max(0,UI.tour-1))}}
@@ -2052,7 +2060,83 @@ setInterval(()=>{if(!UI.menu)renderMB();const c=$('#wclock');if(c)c.textContent=
 /* Nettoyage des fichiers supprimés lors d'une session précédente */
 idb('readonly',s=>s.getAllKeys()).then(keys=>{(keys||[]).forEach(k=>{k=String(k);if(k.startsWith('wall-')){const u=k.slice(5);if(!(S.prefs[u]&&S.prefs[u].wallImg))delBlob(k)}else if(!S.desk.some(d=>d.id===k))delBlob(k)})});
 if(FRESH&&PRE&&PRE.after){try{PRE.after(S,{uid,dPlus,gmSeedIfEmpty,GMOD})}catch(e){console.warn(e)}save()}
-render();renderLock();
+/* ----- Cloud ADAT (Supabase) : un compte par membre et données partagées, avec repli dans le navigateur -----
+   Activé quand le préréglage fournit cloud:{url,key,ws} (clé publishable ou anon, jamais la clé secrète).
+   Chaque rubrique de S (contacts, affaires, tâches…) et le chat sont une ligne de la table adat_docs.
+   Les modifications restent dans le navigateur et partent dès que le réseau revient ; deux personnes qui
+   modifient la même rubrique sont fusionnées élément par élément (par id). */
+const CC=(PRE&&PRE.cloud)||null;
+if(CC&&CC.url&&CC.key&&CC.ws)CLOUD=(()=>{
+  const BASE=CC.url.replace(/\/+$/,''),WS=CC.ws,SK='adat-cloud:'+WS,LOCAL=['me','v'],enc=encodeURIComponent;
+  const rd=k=>{try{return JSON.parse(localStorage.getItem(SK+k))}catch(e){return null}},wr=(k,v)=>{try{v==null?localStorage.removeItem(SK+k):localStorage.setItem(SK+k,JSON.stringify(v))}catch(e){}};
+  let sess=rd(':session'),st=rd(':sync')||{},base=st.base||{},cursor=st.cursor||null,member=rd(':member');
+  let busy=false,again=false,tmr=null,lerr='',typed='',state='ok',deferred=false,warned=false;
+  const C={get member(){return sess&&member||null},get needLogin(){return !sess||!member}};
+  const keep=()=>wr(':sync',{base,cursor});
+  /* --- Authentification (Supabase Auth, e-mail + mot de passe) --- */
+  async function auth(grant,body){let r;try{r=await fetch(BASE+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:CC.key,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){const x=new Error('Pas de connexion au serveur.');x.net=true;throw x}
+    const j=await r.json().catch(()=>({}));if(!r.ok){const x=new Error(/invalid/i.test(j.error_description||j.msg||j.error||'')?'E-mail ou mot de passe incorrect.':(j.error_description||j.msg||'Connexion refusée.'));x.status=r.status;throw x}
+    sess={at:j.access_token,rt:j.refresh_token,exp:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),email:(j.user&&j.user.email||'').toLowerCase()};wr(':session',sess);return sess}
+  async function token(){if(!sess)throw new Error('non connecté');if(sess.exp-60<Date.now()/1000){try{await auth('refresh_token',{refresh_token:sess.rt})}catch(e){if(!e.net)expired();throw e}}return sess.at}
+  function expired(){sess=null;wr(':session',null);if(!UI.locked)lockTo(S.me);else renderLock();toast('Session expirée, reconnectez-vous.')}
+  async function api(path,opt={}){const t=await token();let r;try{r=await fetch(BASE+'/rest/v1/'+path,{...opt,headers:{apikey:CC.key,Authorization:'Bearer '+t,'Content-Type':'application/json',...(opt.headers||{})}})}catch(e){const x=new Error('hors ligne');x.net=true;throw x}
+    if(r.status===401){expired();throw new Error('session expirée')}if(!r.ok)throw new Error('Cloud : '+r.status+' '+(await r.text()).slice(0,200));return r.status===204||r.status===201?null:r.json()}
+  /* --- État local découpé en rubriques --- */
+  const keys=()=>Object.keys(S).filter(k=>!LOCAL.includes(k)).concat('_chat');
+  const get=k=>k==='_chat'?CHAT:S[k],put=(k,v)=>{if(k==='_chat')CHAT=v;else if(!LOCAL.includes(k))S[k]=v};
+  const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x),J=x=>x===undefined?undefined:JSON.stringify(x);
+  /* Fusion à trois : b = dernière version synchronisée, l = locale, r = distante. */
+  function merge(b,l,r){
+    if(Array.isArray(l)&&Array.isArray(r)&&l.concat(r).every(x=>x&&typeof x==='object'&&x.id!=null)){
+      const B=new Map((Array.isArray(b)?b:[]).filter(x=>x&&x.id!=null).map(x=>[x.id,J(x)])),L=new Map(l.map(x=>[x.id,x])),R=new Set(r.map(x=>x.id));
+      const out=r.filter(x=>L.has(x.id)||!B.has(x.id)).map(x=>{const y=L.get(x.id);return y&&J(y)!==B.get(x.id)?(B.has(x.id)&&J(x)!==B.get(x.id)?merge(JSON.parse(B.get(x.id)),y,x):y):x});
+      l.forEach((x,i)=>{if(!B.has(x.id)&&!R.has(x.id))out.splice(Math.min(i,out.length),0,x)});return out}
+    if(isObj(l)&&isObj(r)){const bo=isObj(b)?b:{},o={...r};
+      for(const k of new Set([...Object.keys(l),...Object.keys(bo)])){if(J(l[k])===J(bo[k]))continue;if(!(k in l)){delete o[k];continue}o[k]=k in r&&J(r[k])!==J(bo[k])?merge(bo[k],l[k],r[k]):l[k]}return o}
+    return l}
+  /* --- Synchronisation --- */
+  const typing=()=>{const a=document.activeElement;return a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable)&&!a.closest('#lock')};
+  function repaint(){if(typing()){deferred=true;return}deferred=false;saveLocal();if(!UI.locked){render();if(typeof renderChat==='function')renderChat()}}
+  document.addEventListener('focusout',()=>setTimeout(()=>{if(deferred&&!typing())repaint()},50));
+  async function pull(){let q='adat_docs?ws=eq.'+enc(WS)+'&select=k,data,updated_at&order=updated_at.asc';
+    if(cursor)q+='&updated_at=gt.'+enc(new Date(Date.parse(cursor)-5000).toISOString());
+    const rows=await api(q);let ch=false;
+    for(const r of rows){if(!cursor||r.updated_at>cursor)cursor=r.updated_at;const rs=J(r.data);if(base[r.k]===rs)continue;
+      const cur=get(r.k),cs=J(cur);
+      put(r.k,base[r.k]===undefined||cs===base[r.k]||cur===undefined?r.data:merge(JSON.parse(base[r.k]),cur,r.data));base[r.k]=rs;ch=true}
+    keep();if(ch)repaint();return rows.length}
+  async function push(){const rows=[];for(const k of keys()){const v=get(k);if(v===undefined)continue;const s=J(v);if(s!==base[k])rows.push({ws:WS,k,data:v,s})}
+    if(!rows.length)return;await api('adat_docs?on_conflict=ws,k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows.map(({s,...r})=>r))});
+    rows.forEach(r=>{base[r.k]=r.s});keep()}
+  async function sync(){if(!sess||!member)return;if(busy){again=true;return}busy=true;
+    try{await pull();await push();if(state!=='ok'&&warned)toast('Cloud : synchronisé');state='ok';warned=false}
+    catch(e){state='err';console.warn('[ADAT cloud]',e);if(!warned&&sess){warned=true;toast(e.net?'Hors ligne : vos modifications restent sur cet appareil.':'Synchronisation impossible pour le moment.')}}
+    busy=false;if(again){again=false;sync()}}
+  C.dirty=()=>{clearTimeout(tmr);tmr=setTimeout(sync,900)};
+  /* --- Connexion d'un membre --- */
+  async function login(email,pw){email=typed=String(email||'').trim().toLowerCase();await auth('password',{email,password:pw});
+    const mm=await api('adat_members?ws=eq.'+enc(WS)+'&select=email,member,role');const me=(mm||[]).find(m=>m.email===sess.email);
+    if(!me||!TEAM.some(t=>t.id===me.member)){sess=null;wr(':session',null);throw new Error('Ce compte n’a pas accès à cet espace.')}
+    member=me.member;wr(':member',member);
+    if(rd(':who')!==sess.email){base={};cursor=null;keep()}wr(':who',sess.email);
+    const n=await pull();if(!n)await push();S.me=member;saveLocal()}
+  C.logout=()=>{sess=null;member=null;wr(':session',null);wr(':member',null);lerr='';UI.locked=true;renderLock()};
+  C.loginHTML=()=>{const d=new Date();return `<div class="lock${lerr?' err':''}" role="dialog" aria-modal="true" aria-label="Connexion"><div class="lockin">
+    <div class="lt">${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div><div class="ld">${esc(d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}</div>
+    <div class="lb2">${esc(S.brand)}</div>
+    <form class="clog" data-cloudlogin><input type="email" name="email" autocomplete="username" placeholder="E-mail" aria-label="E-mail" required value="${esc(typed||rd(':who')||'')}"><input type="password" name="pw" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe" required><button type="submit">Se connecter</button></form>
+    <div class="lerr" role="alert">${esc(lerr)}</div>
+    <div class="lhint">Votre compte est créé par l’administrateur de l’espace. Les données sont partagées avec votre équipe.</div></div></div>`};
+  C.lockHint=()=>`<div class="lhint">Connecté : ${esc(sess&&sess.email||'')} · <button type="button" class="ib" data-cloudout>Changer de compte</button></div>`;
+  document.addEventListener('submit',async e=>{const f=e.target.closest('[data-cloudlogin]');if(!f)return;e.preventDefault();const b=f.querySelector('button'),fd=new FormData(f);b.disabled=true;b.textContent='Connexion…';
+    try{await login(fd.get('email'),fd.get('pw'));lerr='';renderLock();unlockSlide(member)}catch(x){lerr=x.message||'Connexion impossible.';renderLock()}});
+  C.start=()=>{if(sess&&member){S.me=member;UI.lockUser=member;renderLock();sync()}
+    setInterval(()=>{if(document.visibilityState==='visible')sync()},8000);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});addEventListener('online',sync)};
+  C.merge=merge;C.sync=sync;
+  return C})();
+
+render();renderLock();if(CLOUD)CLOUD.start();
 }
 </script>
 </body>
