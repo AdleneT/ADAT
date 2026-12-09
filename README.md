@@ -27,6 +27,11 @@ CRM sur mesure en marque blanche, conçu comme un système d'exploitation.
 - En-têtes dans `next.config.ts` : CSP stricte à empreintes SHA-256 pour le CRM et les démos (aucun script injecté ne s'exécute), CSP du site, `nosniff`, HSTS, `Referrer-Policy`, `Permissions-Policy`, anti-iframe.
 - Codes PIN : 5 erreurs puis attente de 30 s qui double à chaque erreur.
 
+## Back-end (Supabase, offre gratuite)
+- `supabase/*.sql` à exécuter dans l'ordre (schema, 002 à 007). Depuis 005 : une ligne par fiche (`adat_records`), droits des rôles sur mesure et fiches réservées vérifiés par la base, factures émises verrouillées et registre chaîné (`adat_invoice_ledger`). 006 : double authentification obligatoire pour les admins, jetons MCP qui expirent. 007 : automatisations, relances du matin et file d'e-mails (pg_cron + fonction Edge `adat-mail` + Resend).
+- Fonctions Edge : `supabase/functions/` (`adat-mcp`, `adat-live`, `adat-mail`).
+- Mise en route pas à pas : `docs/MISE-EN-ROUTE-SERVEUR.md`. Sauvegarde de nuit chiffrée : `docs/SAUVEGARDES.md`.
+
 ## Variables d'environnement (Vercel)
 - `RESEND_API_KEY` et `CONTACT_TO` : envoi des demandes de démo. Sans elles, le formulaire affiche que l'envoi n'est pas encore branché.
 - `CONTACT_FROM` (facultative) : expéditeur, sur un domaine vérifié chez Resend.
