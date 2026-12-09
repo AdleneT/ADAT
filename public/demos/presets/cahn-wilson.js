@@ -6,7 +6,7 @@ window.ADAT_PRESET={
   metier:'avocats',
   title:'Cahn Wilson · CRM sur mesure ADAT',
   fonts:'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap',
-  css:`:root{--cw-d:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif;--cw-filet:light-dark(rgba(0,0,0,.14),rgba(255,255,255,.16));--accent:light-dark(#0b0b0b,#f4f4f4)!important;--accent-ink:var(--ink);--ok:light-dark(#111,#ededed);--warn:light-dark(#7c7c7c,#a3a3a3);--bad:#b3261e}
+  css:`:root{--solid:light-dark(#fff,#0b0b0b);--cw-d:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif;--cw-filet:light-dark(rgba(0,0,0,.14),rgba(255,255,255,.16));--accent:light-dark(#0b0b0b,#f4f4f4)!important;--accent-ink:var(--ink);--ok:light-dark(#111,#ededed);--warn:light-dark(#7c7c7c,#a3a3a3);--bad:#b3261e}
 .lock{background:light-dark(rgba(255,255,255,.55),rgba(0,0,0,.6));backdrop-filter:blur(18px) grayscale(1);-webkit-backdrop-filter:blur(18px) grayscale(1)}
 .lockin{width:min(380px,100%);gap:16px}
 .lock .lb2{order:-1;font-family:var(--cw-d);font-weight:500;font-size:28px;letter-spacing:.42em;text-transform:uppercase;margin:0 0 6px;padding-left:.42em;display:grid;justify-items:center;gap:14px}

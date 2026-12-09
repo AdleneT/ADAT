@@ -36,4 +36,10 @@ body{overflow:hidden}
 .toast{bottom:calc(92px + env(safe-area-inset-bottom))!important}
 .gwrap{max-height:none}
 .grid td{max-width:200px}
+/* Lisibilité au téléphone : fenêtres, menus, panneaux, dossiers et fichiers sur fond plein (100 % d'opacité), sans transparence. */
+:root{--solid:light-dark(#fff,#1c1c1e)}
+.win,.wbar,.dock,.menu,.mpop,.pal,.nc,.banner,.ctab,.tbox,.gpop,.wg,.toast{background:var(--solid)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.toast{color:var(--ink)!important;border:.5px solid var(--line)}
+.ic{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}
+.icon .gl path[opacity]{opacity:1!important}.icon .gl path[opacity=".45"]{filter:brightness(.78)}
 }
