@@ -1,0 +1,26 @@
+/* Système de design ADAT : jetons partagés par le socle et les modules.
+   Typo : échelle courte (11 à 28 px), chiffres tabulaires. Espacements par pas de 4 px. Rayons : 6, 10, 14, 20.
+   Couleurs : encre principale, secondaire (texte, contraste AA ≥ 4,5:1) et tertiaire (décor seulement) ; états ok / attention / erreur
+   lisibles en texte dans les deux thèmes ; accent en texte éclairci en sombre et assombri en clair. Verre plat, aucune ombre portée. */
+:root{
+--fs-xs:11px;--fs-sm:12px;--fs:13px;--fs-md:14px;--fs-lg:17px;--fs-xl:22px;--fs-2xl:28px;
+--sp1:4px;--sp2:8px;--sp3:12px;--sp4:16px;--sp5:24px;--sp6:32px;
+--r-sm:6px;--r:10px;--r-lg:14px;--r-xl:20px;--r-pill:999px;
+--ink2:light-dark(rgba(29,29,31,.7),rgba(245,245,247,.7));
+--ink3:light-dark(rgba(29,29,31,.42),rgba(245,245,247,.4));
+--ok:light-dark(#1b7a37,#5ccf7a);--warn:light-dark(#975a00,#f2b14a);--bad:light-dark(#c4252b,#ff7b7f);
+--accent-ink:light-dark(color-mix(in oklab,var(--accent) 82%,black),color-mix(in oklab,var(--accent) 50%,white));
+--row:34px;--hair:.5px solid var(--line)}
+/* Le verre sombre doit garder du contraste même sur un fond d'écran clair */
+:root[data-theme=dark]{--glass:rgba(36,36,42,.62);--glass2:rgba(32,32,38,.84)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--glass:rgba(36,36,42,.62);--glass2:rgba(32,32,38,.84)}}
+.wbody{font-size:var(--fs-md)}
+.btn{border-radius:var(--r-pill)}
+.btn.p{color:#fff;background:color-mix(in oklab,var(--accent) 92%,black)}
+.in,select.in,textarea.in{border-radius:var(--r)}
+th{font-size:var(--fs-sm);letter-spacing:.01em}
+td,th{font-variant-numeric:tabular-nums}
+.hint,.empty,small{color:var(--ink2)}
+.chip{font-weight:500}
+.chip.st-gagne{color:var(--ok)}.chip.st-perdu{color:var(--bad)}.chip.st-nego,.chip.st-proposition{color:var(--warn)}.chip.st-nouveau,.chip.st-qualifie{color:var(--accent-ink)}
+.toast{max-width:min(520px,calc(100vw - 24px))}

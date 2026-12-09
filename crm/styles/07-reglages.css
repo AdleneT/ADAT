@@ -1,7 +1,7 @@
 /* Réglages */
 .tabs{display:flex;gap:2px;background:var(--soft);padding:3px;border-radius:10px;margin-bottom:12px;flex-wrap:wrap}
 .tabs button,.seg button{flex:1;border:0;background:none;padding:5px 10px;border-radius:8px;font-size:13px;font-weight:500;white-space:nowrap}
-.tabs button.on,.seg button.on{background:var(--glass2);color:var(--accent)}
+.tabs button.on,.seg button.on{background:var(--glass2);color:var(--accent-ink)}
 .seg{display:inline-flex;background:var(--soft);padding:3px;border-radius:10px;gap:2px}
 .walls{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .wall{height:62px;border-radius:12px;border:.5px solid var(--line);position:relative;padding:0;overflow:hidden}

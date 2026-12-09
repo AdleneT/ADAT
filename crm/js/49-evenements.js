@@ -120,6 +120,7 @@ document.addEventListener('drop',e=>{
 /* Déplacer fenêtres, icônes, post-its */
 let drag=null;
 document.addEventListener('pointerdown',e=>{
+  if(matchMedia('(max-width:700px)').matches)return;/* téléphone : fenêtres plein écran et accueil en grille, rien ne se déplace */
   const bar=e.target.closest('.wbar');if(bar&&!e.target.closest('button')){const el=bar.parentElement;const w=UI.wins.find(x=>x.id===el.dataset.w);w.z=++UI.z;el.style.zIndex=w.z;drag={k:'win',el,w,dx:e.clientX-el.offsetLeft,dy:e.clientY-el.offsetTop};return}
   if(e.button!==0)return;
   const ph=e.target.closest('.postit .ph');let el=null,k=null,id=null;

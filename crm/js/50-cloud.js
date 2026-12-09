@@ -168,5 +168,3 @@ if(CC&&CC.url&&CC.key&&CC.ws)CLOUD=(()=>{
   C.merge=merge;C.sync=sync;
   return C})();
 
-render();renderLock();if(CLOUD)CLOUD.start();
-}
