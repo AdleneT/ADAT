@@ -5,7 +5,9 @@ const ACT={task:'Créer une tâche',notify:'Envoyer une notification',draft:'Pr�
 function ruleOk(s,r,ctx){if(r.min&&!((+ctx.amount||0)>=+r.min))return false;const d=ctx.deal&&s.deals.find(x=>x.id===ctx.deal),c=ctx.cid&&s.c.find(x=>x.id===ctx.cid);
   if(r.cst&&(!d||d.st!==r.cst))return false;if(r.cown&&(!d||d.o!==r.cown))return false;if(r.cpipe&&(!d||(d.pipe||'main')!==r.cpipe))return false;
   if(r.cville&&(!c||String(c.ville||'').toLowerCase()!==String(r.cville).toLowerCase()))return false;return true}
-function fire(s,trig,ctx){const out=[];(s.rules||[]).filter(r=>r.on&&r.trig===trig).forEach(r=>{if(!ruleOk(s,r,ctx))return;
+/* Avec le cloud ADAT, ces déclencheurs sont exécutés par le serveur (supabase/007) : on ne les rejoue pas ici. */
+const SRV_TRIG=new Set(['deal-won','deal-stage','deal-new','quote-sent','quote-accepted','quote-refused','invoice-issued','invoice-paid','contact-new','resa-new']);
+function fire(s,trig,ctx){const out=[];if(CLOUD&&CLOUD.serverAuto&&SRV_TRIG.has(trig))return out;(s.rules||[]).filter(r=>r.on&&r.trig===trig).forEach(r=>{if(!ruleOk(s,r,ctx))return;
   const c=ctx.cid&&s.c.find(x=>x.id===ctx.cid);const txt=String(r.text||'').replace(/\{client\}/g,c?c.soc:'').replace(/\{titre\}/g,ctx.title||'').replace(/\{montant\}/g,ctx.amount!=null?eur(ctx.amount):'');
   r.n=(r.n||0)+1;
   if(r.act==='task'){s.tasks.push({id:uid(),t:txt||TRIG[trig],due:dPlus(+r.days||0),o:r.who||s.me,done:false});out.push('tâche « '+(txt||TRIG[trig])+' »')}

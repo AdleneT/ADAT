@@ -13,7 +13,7 @@ export const CHAPTERS: ChapterDef[] = [
   { n: 1, id: 'desktop', code: 'SYS.DESK', name: 'Bureau', title: 'Votre entreprise mérite son propre système.' },
   { n: 2, id: 'chaos', code: 'SYS.SORT', name: 'Chaos', title: 'Vos outils éparpillés. Un seul système.' },
   { n: 3, id: 'sur-mesure', code: 'SYS.CONF', name: 'Sur mesure', title: 'Pas un logiciel standard. Le vôtre.' },
-  { n: 4, id: 'noyau', code: 'SYS.CORE', name: 'Noyau', title: 'Un noyau solide, hébergé en France.' },
+  { n: 4, id: 'noyau', code: 'SYS.CORE', name: 'Noyau', title: 'Un noyau solide, hébergé en Europe.' },
   { n: 5, id: 'installation', code: 'SYS.INST', name: 'Installation', title: 'Installé avec vous, en quelques semaines.' },
   { n: 6, id: 'installer', code: 'SYS.EXEC', name: 'Installer', title: 'Votre OS est prêt à être installé.' },
 ]
