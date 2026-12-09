@@ -1,11 +1,12 @@
-// Fonction serveur ADAT : envoie les e-mails de la file adat_mail_queue avec Resend (offre gratuite).
+// Fonction serveur ADAT : envoie les e-mails de la file adat_mail_queue avec Brevo ou Resend (offres gratuites).
 // Appelée toutes les 5 minutes par pg_cron (en-tête x-adat-cron, secret du coffre Supabase),
 // ou tout de suite par l'appli après un e-mail client (jeton de l'utilisateur connecté).
 //
-// Secrets de la fonction (Edge Functions › Secrets) :
-//   RESEND_API_KEY   clé d'API Resend (obligatoire)
-//   ADAT_MAIL_FROM   expéditeur, ex. « YOLOAD <crm@votre-domaine.fr> » (domaine vérifié dans Resend).
-//                    Sans domaine vérifié : « ADAT <onboarding@resend.dev> », qui n'écrit qu'à l'adresse du compte Resend.
+// Secrets de la fonction (Edge Functions › Secrets), un seul fournisseur suffit :
+//   BREVO_API_KEY    clé d'API Brevo (gratuit, 300 e-mails par jour, SANS nom de domaine :
+//                    l'expéditeur est une adresse e-mail validée dans Brevo › Senders).
+//   RESEND_API_KEY   clé d'API Resend (gratuit, 100 par jour ; sans domaine vérifié, n'écrit qu'à l'adresse du compte).
+//   ADAT_MAIL_FROM   expéditeur, ex. « YOLOAD <adresse@gmail.com> » (adresse validée chez Brevo, ou domaine vérifié chez Resend).
 // Verify JWT : désactivé (le contrôle est fait ici).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -47,14 +48,16 @@ Deno.serve(async (req) => {
     if (!mine.length) return json({ error: 'accès refusé' }, 403);
     only = mine;
   }
-  const key = Deno.env.get('RESEND_API_KEY');
-  if (!key) return json({ error: 'RESEND_API_KEY manquante : les e-mails attendent dans la file.' }, 503);
+  const brevo = Deno.env.get('BREVO_API_KEY'), key = Deno.env.get('RESEND_API_KEY');
+  if (!brevo && !key) return json({ error: 'BREVO_API_KEY ou RESEND_API_KEY manquante : les e-mails attendent dans la file.' }, 503);
   const from = Deno.env.get('ADAT_MAIL_FROM') || 'ADAT <onboarding@resend.dev>';
+  const fromEmail = (from.match(/<([^>]+)>/) || [, from])[1]!.trim();
 
-  // 2. Limite de l'offre gratuite : 100 par jour (on s'arrête à 95).
+  // 2. Limite de l'offre gratuite : 300 par jour chez Brevo, 100 chez Resend (avec une marge).
+  const daily = brevo ? 290 : 95;
   const since = new Date(Date.now() - 864e5).toISOString();
   const { count } = await db.from('adat_mail_queue').select('id', { count: 'exact', head: true }).gte('sent_at', since);
-  const room = Math.max(0, 95 - (count || 0));
+  const room = Math.max(0, daily - (count || 0));
   let q = db.from('adat_mail_queue').select('*').is('sent_at', null).lt('tries', 5).order('created_at').limit(Math.min(room, 40));
   if (only) q = q.in('ws', only);
   const { data: rows } = room ? await q : { data: [] };
@@ -66,7 +69,16 @@ Deno.serve(async (req) => {
       names[m.ws] = w?.name || m.ws;
     }
     const brand = names[m.ws];
-    const r = await fetch('https://api.resend.com/emails', {
+    const name = m.kind === 'client' ? brand.replace(/[<>"]/g, '') : (from.match(/^([^<]+)</) || [, 'ADAT'])[1]!.trim();
+    const r = brevo ? await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'api-key': brevo, 'Content-Type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({
+        sender: { name, email: fromEmail }, to: [{ email: m.to_email }], subject: m.subject,
+        textContent: m.body, htmlContent: html(m.body, brand), ...(m.reply_to ? { replyTo: { email: m.reply_to } } : {}),
+      }),
+      signal: AbortSignal.timeout(15000),
+    }).catch((e) => ({ ok: false, status: 0, json: async () => ({ message: String(e) }) }) as any) : await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', 'Idempotency-Key': 'adat-' + m.id },
       body: JSON.stringify({
@@ -79,7 +91,7 @@ Deno.serve(async (req) => {
     const j = await r.json().catch(() => ({}));
     if (r.ok) {
       sent++;
-      await db.from('adat_mail_queue').update({ sent_at: new Date().toISOString(), provider_id: j.id || null, error: null, tries: m.tries + 1 }).eq('id', m.id);
+      await db.from('adat_mail_queue').update({ sent_at: new Date().toISOString(), provider_id: j.id || j.messageId || null, error: null, tries: m.tries + 1 }).eq('id', m.id);
     } else {
       failed++;
       await db.from('adat_mail_queue').update({ error: String(j.message || j.name || 'erreur ' + r.status).slice(0, 300), tries: r.status === 429 ? m.tries : m.tries + 1 }).eq('id', m.id);
