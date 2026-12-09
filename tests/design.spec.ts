@@ -68,4 +68,19 @@ test.describe('téléphone', () => {
     for (const a of dockApps) expect(homeApps, `l'appli ${a} doit être sur l'accueil`).toContain(a)
     expect(errors).toEqual([])
   })
+  test('aucune zone ne défile dans les deux axes à la fois (pas de balayage en diagonale)', async ({ page }) => {
+    await openUnlocked(page)
+    const apps = await page.locator('#desk [data-app]').evaluateAll(els => els.map(e => (e as HTMLElement).dataset.app!))
+    for (const app of apps) {
+      await page.locator(`#desk [data-app="${app}"]`).tap()
+      await expect(page.locator('.win').first()).toBeVisible()
+      const both = await page.evaluate(() => [...document.querySelectorAll('.win, .win *')].filter(e => {
+        const s = getComputedStyle(e)
+        return e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(s.overflowX) && e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(s.overflowY)
+      }).map(e => e.className))
+      expect(both, `appli ${app}`).toEqual([])
+      await page.locator('.win .dots .x').first().tap()
+      await expect(page.locator('.win')).toHaveCount(0)
+    }
+  })
 })

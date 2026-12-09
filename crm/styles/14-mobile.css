@@ -42,5 +42,15 @@ body{overflow:hidden}
 .icon .gl path[opacity]{opacity:1!important}.icon .gl path[opacity=".45"]{filter:brightness(.78)}
 .cbar .ctab.list:has(.chead[aria-expanded=false]) .chead>b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .banner{top:auto;bottom:calc(74px + env(safe-area-inset-bottom));left:12px;right:12px;width:auto;max-width:none}
+/* Défilement au doigt : un seul axe par zone. La fenêtre défile en vertical seulement ; ce qui est large (tableaux, colonnes,
+   grilles) défile en horizontal dans sa propre bande, avec aimantation par colonne. Plus de balayage en diagonale. */
+.wbody{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.wbody table:not(.grid){display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
+.wbody table:not(.grid)::-webkit-scrollbar{display:none}
+.kan{grid-auto-columns:calc(100% - 44px);height:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:0;scrollbar-width:none;padding-bottom:2px}
+.kan::-webkit-scrollbar{display:none}
+.kan>.col{scroll-snap-align:start;scroll-snap-stop:always}
+.gwrap{overflow-y:hidden;overscroll-behavior-x:contain}
+.gseg,.cgp{overflow-y:hidden;overscroll-behavior-x:contain}
 .lock{overflow-y:auto;align-items:start}.lockin{padding:8px 0 24px}
 }
