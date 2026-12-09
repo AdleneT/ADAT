@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test'
 import { openUnlocked, watchErrors } from './helpers'
 
 const state = (page: import('@playwright/test').Page) => page.evaluate(() => JSON.parse(localStorage.getItem('crmos-master-v2')!))
-const tomorrow = () => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10) }
+// « Demain » au sens du navigateur (fuseau Europe/Paris de la config), pas de la machine de test : ils diffèrent autour de minuit.
+const tomorrow = (page: import('@playwright/test').Page) => page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') })
 
 test('⌘K crée une tâche datée et attribuée par mention, le membre est prévenu', async ({ page }) => {
   const errors = watchErrors(page)
@@ -18,7 +19,7 @@ test('⌘K crée une tâche datée et attribuée par mention, le membre est pré
   const t = s.tasks.find((x: any) => x.t === 'Rappeler Paul')
   expect(t).toBeTruthy()
   expect(t.o).toBe('hug')
-  expect(t.due).toBe(tomorrow())
+  expect(t.due).toBe(await tomorrow(page))
   expect(s.notifs.some((n: any) => n.u === 'hug' && /mentionné/.test(n.t))).toBe(true)
   expect(errors).toEqual([])
 })
