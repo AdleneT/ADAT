@@ -1,4 +1,4 @@
-# Tests de bout en bout du CRM (Playwright) à chaque push et pull request.
+# Tests à chaque push et pull request : CRM de bout en bout (Playwright) et migrations SQL (Postgres).
 name: Tests
 on:
   push:
@@ -22,3 +22,22 @@ jobs:
       - run: npx playwright test --trace off
         env:
           CI: '1'
+  sql:
+    # Migrations Supabase et droits (rôles, fiches réservées, factures verrouillées, automatisations) sur un Postgres nu.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: supabase/tests/run.sh
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: postgres
