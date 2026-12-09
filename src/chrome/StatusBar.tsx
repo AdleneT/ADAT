@@ -24,7 +24,7 @@ export function StatusBar() {
       <span>{ready ? modules.length : 4} modules</span>
       <span aria-label="Durée de la session">Session {hh}:{mm}:{ss}</span>
       <span className="statusbar-sep" aria-hidden="true" />
-      <span>ADAT · CRM sur mesure en marque blanche · hébergé en France</span>
+      <span>ADAT · CRM sur mesure en marque blanche · hébergé en Europe</span>
       <a href="/app/" data-cursor="link">Version marque blanche</a>
       <a href="#installer" data-cursor="link">Contact</a>
       <span>Mentions légales : à venir</span>

@@ -72,12 +72,12 @@ export function Chapters() {
       <section className="chap-wrap chap-wrap-core" data-track="noyau" id="noyau" aria-labelledby="t-core">
         <Core
           label={<Label id="noyau" />}
-          title={<>Un noyau solide, <span className="ink-mute">hébergé en France.</span></>}
+          title={<>Un noyau solide, <span className="ink-mute">hébergé en Europe.</span></>}
           spec={[
-            { k: 'Hébergement et RGPD', v: 'Serveurs en France, sauvegardes quotidiennes. Vos données restent les vôtres, export complet à tout moment.' },
-            { k: 'Sécurité', v: 'Rôles par personne : admin, commercial, technicien, lecture seule. Connexions chiffrées.' },
+            { k: 'Hébergement et RGPD', v: 'Serveurs dans l’Union européenne (Francfort), sauvegarde chiffrée chaque nuit. Vos données restent les vôtres, export complet à tout moment.' },
+            { k: 'Sécurité', v: 'Rôles par personne (admin, commercial, technicien, lecture seule) vérifiés par le serveur. Double authentification obligatoire pour les admins.' },
             { k: 'Synchronisation', v: 'Toute l’équipe voit la même information, en temps réel.' },
-            { k: 'Facture électronique', v: 'Factur-X EN 16931, envoi par une plateforme agréée.' },
+            { k: 'Facture électronique', v: 'Factur-X EN 16931, factures verrouillées une fois émises, prêtes pour votre plateforme agréée.' },
           ]}
           integrations={INTEGRATIONS}
         />
