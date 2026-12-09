@@ -52,5 +52,14 @@ body{overflow:hidden}
 .kan>.col{scroll-snap-align:start;scroll-snap-stop:always}
 .gwrap{overflow-y:hidden;overscroll-behavior-x:contain}
 .gseg,.cgp{overflow-y:hidden;overscroll-behavior-x:contain}
+.wcol{display:none}
+body.showw .wcol{display:flex;position:fixed;inset:calc(30px + env(safe-area-inset-top)) 0 0 0;width:auto;z-index:8200;border-radius:0;padding:16px 14px calc(24px + env(safe-area-inset-bottom));background:light-dark(#f2f2f4,#111113)!important;-webkit-backdrop-filter:none;backdrop-filter:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;will-change:transform}
+.desk{touch-action:pan-y}
 .lock{overflow-y:auto;align-items:start}.lockin{padding:8px 0 24px}
+}
+
+/* Téléphone en paysage : refusé. Un écran plein invite à revenir en portrait. */
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+body>*{visibility:hidden!important}
+body::after{content:"Tournez votre téléphone pour utiliser l’application.";position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:96px 32px 0;text-align:center;font:500 16px/1.4 var(--font,system-ui);color:light-dark(#0b0b0b,#f5f5f7);background:light-dark(#f5f5f7,#0b0b0b) no-repeat center calc(50% - 34px)/44px 44px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='7' y='2.5' width='10' height='19' rx='2.2'/%3E%3Cpath d='M11 18.5h2'/%3E%3C/svg%3E")}
 }
