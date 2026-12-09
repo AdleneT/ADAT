@@ -1,0 +1,32 @@
+/* ----- Cabinets d'avocats : échéancier, conflits, pièces, widgets ----- */
+.avech{display:grid;gap:18px;padding:4px 0 12px}
+.avech h5{margin:0 0 8px;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);display:flex;gap:8px;align-items:baseline}
+.avech h5 small{font-weight:500;letter-spacing:0}
+.avd{display:grid;grid-template-columns:48px 1fr auto auto;gap:14px;align-items:center;padding:10px 12px;border-radius:12px;cursor:pointer;border:.5px solid transparent}
+.avd+.avd{margin-top:2px}
+.avd:hover,.avd.on{background:light-dark(rgba(0,0,0,.035),rgba(255,255,255,.06));border-color:var(--line)}
+.avd b{display:block;font-weight:600}.avd small{color:var(--ink2);font-size:12px}
+.avdj{display:grid;justify-items:center;line-height:1;padding:7px 0;border-radius:10px;border:.5px solid var(--line);background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.04))}
+.avdj b{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}.avdj span{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin-top:3px}
+.avc{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.08));white-space:nowrap;font-variant-numeric:tabular-nums}
+.avd.soon .avc{background:color-mix(in srgb,var(--warn) 16%,transparent);color:color-mix(in srgb,var(--warn) 70%,var(--ink))}
+.avd.late .avc{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.avd.late .avdj{border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
+.avd.ok{opacity:.55}
+.avcalc{display:grid;gap:6px;margin:10px 0}
+.avcalc>div{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.avcalc small{color:var(--ink2)}.avcalc b{font-size:20px;font-weight:600}.avcalc span{color:var(--ink2);font-variant-numeric:tabular-nums}
+.avck{display:flex;gap:8px;margin:10px 0}.avck .in{flex:1}
+.avres{border-radius:14px;padding:14px 16px;margin-bottom:12px;border:.5px solid var(--line);display:grid;gap:6px}
+.avres>b{font-size:15px}.avres>span{color:var(--ink2);font-size:12.5px}
+.avres.ok{background:color-mix(in srgb,var(--ok) 9%,transparent)}.avres.ok>b{color:var(--ok)}
+.avres.att{background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.avres.bad{background:color-mix(in srgb,var(--bad) 9%,transparent)}.avres.bad>b{color:var(--bad)}
+.avres .row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:.5px solid var(--line)}.avres .row small{color:var(--ink2)}
+.avres .btn{justify-self:start;margin-top:4px}
+.avpc .avn{display:inline-grid;place-items:center;min-width:24px;height:22px;border-radius:6px;margin-right:10px;font-size:11.5px;font-variant-numeric:tabular-nums;background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.08))}
+.wav{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:.5px solid var(--line);cursor:pointer}
+.wav:first-of-type{border-top:0}.wav b{font-weight:600;font-size:13px}.wav span{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}.wav small{grid-column:1/-1;color:var(--ink2);font-size:11.5px}
+.wav.soon span{color:color-mix(in srgb,var(--warn) 75%,var(--ink))}.wav.late span{color:var(--bad)}
+.wau{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;padding:7px 0}.wau .avdj{padding:5px 0}.wau .avdj b{font-size:16px}.wau b{font-size:13px;font-weight:600;display:block}.wau small{color:var(--ink2);font-size:11.5px}
+.wmt{display:grid;grid-template-columns:1fr 1fr;gap:14px}.wmt small{color:var(--ink2);font-size:11.5px;display:block}.wmt b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;display:block;margin:2px 0 6px}.wmt span{color:var(--ink2);font-size:11.5px}
