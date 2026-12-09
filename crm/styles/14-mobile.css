@@ -42,4 +42,7 @@ body{overflow:hidden}
 .toast{color:var(--ink)!important;border:.5px solid var(--line)}
 .ic{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}
 .icon .gl path[opacity]{opacity:1!important}.icon .gl path[opacity=".45"]{filter:brightness(.78)}
+.cbar .ctab.list:has(.chead[aria-expanded=false]) .chead>b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.banner{top:auto;bottom:calc(104px + env(safe-area-inset-bottom));left:12px;right:12px;width:auto;max-width:none}
+.lock{overflow-y:auto;align-items:start}.lockin{padding:8px 0 24px}
 }

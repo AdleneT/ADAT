@@ -57,6 +57,8 @@ function seed(){
 /* Déclinaison client : un fichier de préréglage (window.ADAT_PRESET) change la charte, l'équipe et les données de départ sans toucher au socle. */
 const PRE=window.ADAT_PRESET||null;
 if(PRE){if(PRE.team)PRE.team.forEach((t,i)=>{if(TEAM[i])Object.assign(TEAM[i],t)});if(PRE.walls)Object.assign(WALLS,PRE.walls);if(PRE.title)document.title=PRE.title}
+/* Réglages imposés par la marque (PRE.fixed : {theme, wall, accent}) : retirés des Réglages et appliqués à tous. */
+const FX=(PRE&&PRE.fixed)||{};
 const KEY=PRE?PRE.key:'crmos-master-v2',CKEY=PRE?PRE.key+'-chat':'crmos-master-chat-v3';
 let S,FRESH=false;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||S.v!==2){S=seed();FRESH=true;if(PRE&&PRE.seed)S=PRE.seed(S,{uid,dPlus,DEF_PREFS,TEAM})||S}

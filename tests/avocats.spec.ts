@@ -6,7 +6,7 @@ test('démo Cahn Wilson : délais calculés, conflit détecté, bordereau de pi�
   await openUnlocked(page, '/demos/cahn-wilson/')
   // Délai en mois qui tombe un samedi : prorogé au lundi (art. 642 CPC).
   const due = await page.evaluate(() => {
-    const S = JSON.parse(localStorage.getItem('adat-demo-cahn-wilson-v3') || '{}')
+    const S = JSON.parse(localStorage.getItem('adat-demo-cahn-wilson-v4') || '{}')
     return (S.gm.delais as { due: string }[]).every(d => /^\d{4}-\d\d-\d\d$/.test(d.due))
   })
   expect(due).toBeTruthy()
@@ -22,4 +22,18 @@ test('démo Cahn Wilson : délais calculés, conflit détecté, bordereau de pi�
   await page.click('[data-avf="piece"] button')
   await expect(page.locator('.avpc .row')).toHaveCount(6)
   expect(errors).toEqual([])
+})
+
+test.describe('téléphone', () => {
+  test.use({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true })
+  test('un toucher ouvre un dossier du bureau, et le mode clair est imposé', async ({ page }) => {
+    const errors = watchErrors(page)
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await openUnlocked(page, '/demos/cahn-wilson/')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await page.locator('.intro').click().catch(() => {})
+    await page.locator('#desk .ditem[data-type="folder"]').first().tap()
+    await expect(page.locator('.win[aria-label="Méridien · Conciliation"]')).toBeVisible()
+    expect(errors).toEqual([])
+  })
 })

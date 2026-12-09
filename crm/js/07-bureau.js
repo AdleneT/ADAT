@@ -20,7 +20,7 @@ function renderDesk(){
   $('#desk').innerHTML=apps+items+w;fitLabels();
 }
 function renderDock(){$('#dock').innerHTML=Object.keys(APPS).map(k=>`<button type="button" data-open="${k}" class="${UI.wins.some(w=>w.app===k)?'open':''}" aria-label="${esc(APPS[k].t)}" title="${esc(APPS[k].t)}">${tile(k)}${k==='inbox'&&unreadCount()?`<b class="badge">${unreadCount()}</b>`:''}</button>`).join('')}
-function applyPrefs(){const p=pref(),root=document.documentElement;
+function applyPrefs(){const p=Object.assign({},pref(),FX),root=document.documentElement;
   if(p.theme==='auto')root.removeAttribute('data-theme');else root.dataset.theme=p.theme;
   root.style.setProperty('--accent',p.accent||S.accent||'#0a64d6');
   document.body.classList.remove('ic-s','ic-m','ic-l');document.body.classList.add('ic-'+p.icon);document.body.classList.toggle('nodock',!p.dock);

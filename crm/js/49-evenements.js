@@ -10,6 +10,8 @@ document.addEventListener('click',e=>{
   const wc=e.target.closest('[data-wclose]');if(wc)return closeWin(wc.closest('.win').dataset.w);
   const wm=e.target.closest('[data-wmin]');if(wm){UI.wins.find(w=>w.id===wm.closest('.win').dataset.w).min=true;return render()}
   const wz=e.target.closest('[data-wmax]');if(wz){const el=wz.closest('.win');const w=UI.wins.find(x=>x.id===el.dataset.w);if(w.snap&&w.pre){Object.assign(el.style,w.pre,{left:'120px',top:'60px'});w.snap=null;w.pre=null;return}if(w.max){Object.assign(el.style,w.max);w.max=null}else{w.max={left:el.style.left,top:el.style.top,width:el.style.width,height:el.style.height};Object.assign(el.style,{left:'0px',top:'30px',width:innerWidth+'px',height:(innerHeight-100)+'px'})}return}
+  /* Téléphone : rien ne se déplace sur l'accueil, un toucher ouvre directement le dossier, la note ou le fichier. */
+  const di=e.target.closest('#desk .ditem');if(di&&matchMedia('(max-width:700px)').matches){const it=S.desk.find(x=>x.id===di.dataset.id);if(it)return openWin(it.type,it.id)}
   const op=e.target.closest('[data-open]');if(op&&!op.classList.contains('ditem')){if(op.closest('.wcol'))hideW();if(op.matches('#dock [data-open], #desk .dicon[data-app]'))return toggleWin(op.dataset.open,op.dataset.arg||undefined);return openWin(op.dataset.open,op.dataset.arg||undefined)}
   if(e.target.closest('[data-clist]')){UI.clist=!UI.clist;return renderChat()}
   const cvb=e.target.closest('[data-conv]');if(cvb)return openConv(cvb.dataset.conv);
