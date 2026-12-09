@@ -1,0 +1,24 @@
+/* ----- Tableau de bord des ventes ----- */
+const STAGE_P={nouveau:.1,qualifie:.25,proposition:.5,nego:.75,gagne:1,perdu:0};
+function dashView(){const now=new Date(),y=now.getFullYear(),mk=ymd(now).slice(0,7);const iss=S.docs.filter(d=>d.iss&&(d.type==='facture'||d.type==='avoir'));
+  const sgn=d=>d.type==='avoir'?-1:1;const months=[...Array(12)].map((_,i)=>{const dt=new Date(y,now.getMonth()-11+i,1);return ymd(dt).slice(0,7)});
+  const byM=months.map(m=>iss.filter(d=>d.date.slice(0,7)===m).reduce((s,d)=>s+sgn(d)*docTot(d).ht,0));
+  const caM=byM[11],caY=iss.filter(d=>d.date.slice(0,4)===String(y)).reduce((s,d)=>s+sgn(d)*docTot(d).ht,0);
+  const paid=iss.filter(d=>d.type==='facture'&&d.st==='paye').reduce((s,d)=>s+docTot(d).ttc,0),due=iss.filter(d=>d.type==='facture'&&d.st==='attente').reduce((s,d)=>s+docTot(d).ttc,0);
+  const late=iss.filter(d=>d.type==='facture'&&d.st==='attente'&&d.due&&d.due<dPlus(0));
+  const q=S.docs.filter(d=>d.type==='devis'&&d.st!=='brouillon'),won=q.filter(d=>d.st==='accepte').length,lost=q.filter(d=>d.st==='refuse').length;const conv=won+lost?Math.round(won/(won+lost)*100):null;
+  const open=S.deals.filter(d=>!['gagne','perdu'].includes(d.st));const prob=d=>{const p=d.cf&&d.cf.proba!==''&&d.cf.proba!=null?+d.cf.proba/100:STAGE_P[d.st];return isNaN(p)?STAGE_P[d.st]:p};
+  const weighted=open.reduce((s,d)=>s+(+d.m||0)*prob(d),0);const dw=S.deals.filter(d=>d.st==='gagne').length,dl=S.deals.filter(d=>d.st==='perdu').length;const winRate=dw+dl?Math.round(dw/(dw+dl)*100):null;
+  const mx=Math.max(1,...byM,S.goal||0);const W=560,H=170,bw=W/12;
+  const bars=byM.map((v,i)=>{const h=Math.max(0,v)/mx*(H-24),x=i*bw+6,yv=H-18-h;const lab=new Date(months[i]+'-01T12:00').toLocaleDateString('fr-FR',{month:'short'});
+    return `<g class="bar" tabindex="0"><title>${lab} : ${eur(v)} HT</title><rect class="hit" x="${i*bw}" y="0" width="${bw}" height="${H}" fill="transparent"/>${h>0?`<path d="M${x} ${H-18}V${yv+4}a4 4 0 0 1 4-4h${bw-20}a4 4 0 0 1 4 4V${H-18}z" fill="${i===11?'var(--accent)':'color-mix(in srgb,var(--accent) 45%,transparent)'}"/>`:''}<text x="${i*bw+bw/2}" y="${H-4}" text-anchor="middle">${lab}</text>${i===11&&v>0?`<text class="vl" x="${i*bw+bw/2}" y="${yv-6}" text-anchor="middle">${eur(v)}</text>`:''}</g>`}).join('');
+  const goalY=S.goal?H-18-(S.goal/mx)*(H-24):null;
+  const st=STAGES.filter(s=>s[0]!=='perdu').map(([k,l])=>({k,l,v:S.deals.filter(d=>d.st===k).reduce((s,d)=>s+(+d.m||0),0),n:S.deals.filter(d=>d.st===k).length}));const fmx=Math.max(1,...st.map(x=>x.v));
+  const top=Object.values(iss.reduce((o,d)=>{const c=d.snap?d.snap.c.soc:'—';o[c]=o[c]||{c,v:0};o[c].v+=sgn(d)*docTot(d).ht;return o},{})).sort((a,b)=>b.v-a.v).slice(0,5);
+  const tile=(l,v,s)=>`<div class="kpi"><small>${l}</small><b>${v}</b>${s?`<span>${s}</span>`:''}</div>`;
+  return `<div class="kpis">${tile('Chiffre d’affaires du mois',eur(caM),S.goal?Math.round(caM/S.goal*100)+' % de l’objectif ('+eur(S.goal)+')':'HT, avoirs déduits')}${tile('Depuis le 1er janvier',eur(caY),'HT facturé')}${tile('Encaissé',eur(paid),eur(due)+' à encaisser'+(late.length?' · '+late.length+' en retard':''))}${tile('Taux de transformation des devis',conv==null?'—':conv+' %',won+' accepté'+(won>1?'s':'')+', '+lost+' refusé'+(lost>1?'s':''))}${tile('Pipeline pondéré',eur(weighted),open.length+' affaires ouvertes')}${tile('Prévision fin de mois',eur(caM+open.filter(d=>['nego','proposition'].includes(d.st)).reduce((s,d)=>s+(+d.m||0)*prob(d),0)),'CA du mois + affaires avancées pondérées')}</div>
+  <h4>Chiffre d’affaires HT sur 12 mois</h4><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Chiffre d’affaires par mois">${goalY!=null?`<line x1="0" x2="${W}" y1="${goalY}" y2="${goalY}" class="goal"/><text x="${W-4}" y="${goalY-4}" text-anchor="end" class="gl">Objectif</text>`:''}<line x1="0" x2="${W}" y1="${H-18}" y2="${H-18}" class="axis"/>${bars}</svg>
+  <details class="tview"><summary>Voir les chiffres</summary><table><tbody>${months.map((m,i)=>`<tr><td>${new Date(m+'-01T12:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</td><td class="n">${eur2(byM[i])}</td></tr>`).join('')}</tbody></table></details>
+  <div class="two2"><div><h4>Pipeline par étape</h4>${st.map(x=>`<div class="fun" title="${x.n} affaire(s)"><span>${x.l}</span><div class="bar2"><i style="width:${Math.round(x.v/fmx*100)}%"></i></div><b>${eur(x.v)}</b></div>`).join('')}<p class="hint">Taux de réussite des affaires : ${winRate==null?'—':winRate+' %'}. La probabilité vient du champ « Probabilité » s’il est rempli, sinon de l’étape.</p></div>
+  <div><h4>Meilleurs clients</h4>${top.length?`<div class="lst">${top.map(t=>`<div class="row"><span>${esc(t.c)}</span><b>${eur(t.v)}</b></div>`).join('')}</div>`:'<div class="hint">Aucune facture émise.</div>'}</div></div>`}
+

@@ -5,3 +5,9 @@ next-env.d.ts
 *.tsbuildinfo
 .env*.local
 .vercel
+# Générés par npm run crm (scripts/build-crm.mjs et build-demos.mjs)
+/public/app/index.html
+/public/demos/*/index.html
+/.generated
+/test-results
+/playwright-report
