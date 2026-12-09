@@ -32,6 +32,8 @@ test.describe('téléphone', () => {
     await openUnlocked(page, '/demos/cahn-wilson/')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
     await page.locator('.intro').click().catch(() => {})
+    await expect(page.locator('#dock')).toBeHidden()
+    for (const a of ['delais', 'conflits', 'pieces', 'projets', 'settings']) await expect(page.locator(`#desk [data-app="${a}"]`)).toBeVisible()
     await page.locator('#desk .ditem[data-type="folder"]').first().tap()
     await expect(page.locator('.win[aria-label="Méridien · Conciliation"]')).toBeVisible()
     expect(errors).toEqual([])

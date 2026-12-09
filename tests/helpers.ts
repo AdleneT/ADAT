@@ -25,5 +25,5 @@ export async function openUnlocked(page: Page, url = '/app', who = 'cam') {
   await page.locator(`[data-lockuser="${who}"]`).click()
   await typePin(page, DEMO_PINS[who])
   await expect(page.locator('#lock .lock')).toHaveCount(0, { timeout: 5000 })
-  await expect(page.locator('#dock [data-open]').first()).toBeVisible()
+  await expect(page.locator('#dock [data-open], #desk [data-app]').first()).toBeVisible()
 }
