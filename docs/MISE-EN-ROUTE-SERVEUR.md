@@ -1,6 +1,6 @@
 # Mise en route : sécurité et automatisations côté serveur (déc. 2026)
 
-Tout est gratuit : Supabase (offre gratuite, avec pg_cron et pg_net), GitHub Actions, Resend (3 000 e-mails par mois, 100 par jour).
+Tout est gratuit : Supabase (offre gratuite, avec pg_cron et pg_net), GitHub Actions, Brevo (300 e-mails par jour, sans domaine) ou Resend (100 par jour, avec domaine).
 L'ordre compte : la nouvelle version de l'appli fonctionne avec l'ancienne base, mais pas l'inverse.
 
 ## 0. Avant de commencer
@@ -23,13 +23,16 @@ Rechargez ADAT : en tant qu'admin, l'écran de connexion affiche un QR code à s
 - **adat-mail** (nouvelle) : Deploy a new function › Via Editor, nom `adat-mail`, collez `supabase/functions/adat-mail/index.ts`.
   Dans ses réglages, désactivez **Verify JWT** (le contrôle est fait dans le code), Deploy.
 
-## 3. E-mails réels avec Resend (votre étape)
-1. Créez un compte gratuit sur resend.com, puis **API Keys › Create API Key** (permission « Sending access »).
-2. Supabase › Edge Functions › **Secrets** › ajoutez `RESEND_API_KEY` = la clé.
-3. Sans domaine vérifié, Resend n'envoie qu'à l'adresse de votre compte Resend (utile pour tester).
-   Pour écrire à l'équipe et aux clients : Resend › **Domains › Add domain** (un domaine que vous possédez, ex. yoload.fr),
-   ajoutez les 3 enregistrements DNS indiqués, puis dans Supabase le secret `ADAT_MAIL_FROM` = `YOLOAD <crm@yoload.fr>`.
-4. Test : Réglages › Cloud › E-mails automatiques montre les derniers envois et leur état.
+## 3. E-mails réels (votre étape)
+**Sans nom de domaine : Brevo** (gratuit, 300 e-mails par jour).
+1. Créez un compte gratuit sur brevo.com.
+2. Brevo › **Senders, Domains & Dedicated IPs › Senders › Add a sender** : votre adresse (ex. Gmail), puis cliquez le lien de validation reçu.
+3. Brevo › **SMTP & API › API Keys › Generate a new API key**.
+4. Supabase › Edge Functions › **Secrets** : `BREVO_API_KEY` = la clé, `ADAT_MAIL_FROM` = `YOLOAD <votre-adresse@gmail.com>`.
+5. Test : Réglages › Cloud › E-mails automatiques montre les derniers envois et leur état.
+Limite : avec une adresse Gmail comme expéditeur, certains messages peuvent arriver en indésirables. Un domaine (environ 10 € par an) règle ce point plus tard.
+
+**Avec un domaine : Resend** (gratuit, 100 par jour) : compte resend.com, domaine vérifié, secrets `RESEND_API_KEY` et `ADAT_MAIL_FROM`.
 
 ## 4. Sauvegarde de nuit
 Voir `docs/SAUVEGARDES.md` (deux secrets GitHub, 5 minutes).
@@ -49,5 +52,5 @@ L'ancien lien reste valable 14 jours après l'étape 1.3. Pour le remplacer :
 | Double authentification facultative | Obligatoire pour les admins, imposée par la base |
 | Lien MCP sans expiration | Jeton qui expire (30 à 365 jours), en-tête Authorization accepté |
 | Automatisations seulement navigateur ouvert | Règles exécutées par la base, relances chaque matin à 7 h |
-| E-mails simulés | Tâches, jalons, résumé du matin et e-mails clients envoyés par Resend |
+| E-mails simulés | Tâches, jalons, résumé du matin et e-mails clients envoyés par Brevo ou Resend |
 | Aucune sauvegarde | Export chiffré chaque nuit, gardé 30 jours |

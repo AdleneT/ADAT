@@ -196,7 +196,7 @@ if(CC&&CC.url&&CC.key&&CC.ws)CLOUD=(()=>{
     <h4>Double authentification</h4><div data-cloudpanel="mfa" class="hint">Chargement…</div>
     <h4>Connecter Claude (MCP)</h4><p class="hint">Un jeton personnel permet à Claude de lire et modifier ce CRM en votre nom, avec vos droits. Il expire tout seul (30, 90 ou 365 jours). Gardez-le secret comme un mot de passe ; vous pouvez le révoquer à tout moment.</p><div data-cloudpanel="mcp" class="hint">Chargement…</div>
     ${adm?`<h4>Équipe et accès</h4><p class="hint">Qui peut se connecter à cet espace, et avec quels droits. Le compte de connexion (e-mail et mot de passe provisoire) se crée dans Supabase, rubrique Authentication › Users.</p><div data-cloudpanel="team" class="hint">Chargement…</div>
-    <h4>E-mails automatiques</h4><p class="hint">Envoyés par le serveur, même quand personne n’a ADAT ouvert (offre gratuite : 100 e-mails par jour).</p><div data-cloudpanel="mail" class="hint">Chargement…</div>
+    <h4>E-mails automatiques</h4><p class="hint">Envoyés par le serveur, même quand personne n’a ADAT ouvert (offre gratuite : jusqu’à 300 e-mails par jour).</p><div data-cloudpanel="mail" class="hint">Chargement…</div>
     <h4>Historique des versions</h4><p class="hint">Chaque fiche et chaque rubrique gardent leurs versions précédentes pendant 30 jours. Restaurer remplace la version actuelle pour toute l’équipe (elle reste elle-même dans l’historique). Une facture émise ne change jamais.</p><div data-cloudpanel="hist" class="hint">Chargement…</div>`:''}`};
   async function fillMfa(){const M=$('[data-cloudpanel="mfa"]');if(!M)return;
     try{const ff=await factors(),v=ff.find(f=>f.status==='verified');M.className='';
