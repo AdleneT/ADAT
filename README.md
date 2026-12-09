@@ -10,6 +10,12 @@ CRM sur mesure en marque blanche, conçu comme un système d'exploitation.
 - Une instance sans `cloud` et sans `demo:false` est une démo (codes PIN 1111 à 4444 affichés). Une vraie instance n'a aucun code par défaut : chaque membre choisit le sien au premier déverrouillage.
 - `tests/` : tests de bout en bout Playwright (CRM, 13+ modules, démos, CSP, codes PIN).
 
+## Socle : ce qui se règle sans code
+- Appli **Tableaux** (`crm/js/51-tableaux.js`) : vue dense de tous les objets, tri, filtre, colonnes, totaux, CSV, édition en place, actions groupées, clavier.
+- **⌘K** (`crm/js/52-interactions.js`) : recherche et création (« Rappeler Paul demain @Hugo »), raccourcis (`?` pour l'aide), mentions @, hors ligne (`public/adat-sw.js`).
+- **Sans code** (`crm/js/53-sans-code.js`) : objets sur mesure (Réglages › Objets), plusieurs pipelines (Réglages › Pipelines), rôles sur mesure (Réglages › Équipe), champs de tâches, automatisations « quand… et si… alors… », appli **Rapports** (épinglables sur le bureau).
+- Système de design : `crm/styles/12-design.css` (jetons), téléphone : `crm/styles/14-mobile.css`.
+
 ## Commandes
 - `npm run dev` : génère le CRM et les démos, puis lance le serveur de développement
 - `npm run build` : idem puis build de production (Vercel le lance à chaque push)

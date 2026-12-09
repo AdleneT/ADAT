@@ -36,7 +36,7 @@ const gNum=c=>['money','number'].includes(c.type);
 const gEditable=(D,c)=>!!c.set&&!D.ro;
 /* Éditeur en place : champ adapté au type de la colonne */
 function gEditor(c,r){const v=c.get(r),a=`class="gin" data-gin aria-label="${esc(c.l)}"`;
-  switch(c.type){case 'team':return `<select ${a}>${tOpts(v||S.me)}</select>`;case 'client':return `<select ${a}>${cOpts(v||'')}</select>`;case 'stage':return `<select ${a}>${opt(STAGES,v)}</select>`;
+  switch(c.type){case 'team':return `<select ${a}>${tOpts(v||S.me)}</select>`;case 'client':return `<select ${a}>${cOpts(v||'')}</select>`;case 'stage':return `<select ${a}>${opt(stagesOf(r.pipe),v)}</select>`;
     case 'select':return `<select ${a}><option value=""></option>${(c.opts||[]).map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
     case 'gm':{const f=c.gmf;if(f.type==='select'){const o=f.opts.map(x=>Array.isArray(x)?x:[x,x]);return `<select ${a}>${f.empty?'<option value=""></option>':''}${opt(o,v)}</select>`}return `<input ${a} value="${esc(v??'')}">`}
     case 'date':return `<input ${a} type="date" value="${esc(v||'')}">`;case 'money':case 'number':return `<input ${a} type="number" step="any" value="${esc(v??'')}">`;
