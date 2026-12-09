@@ -26,7 +26,10 @@ function pinKey(k){if(!UI.locked)return;if(k==='⌫'){UI.pin=UI.pin.slice(0,-1);
     const w=pinWait();if(w){UI.pin='';UI.lerr=`Trop d'essais. Réessayez dans ${w} s.`;return renderLock()}
     if(UI.pin===PINS[u]){pinFail(0);renderLock();return unlockSlide(u)}else{UI.pin='';const n=pinFail(1);UI.lerr=n>=5?`Trop d'essais. Réessayez dans ${pinWait()} s.`:'Code incorrect, réessayez.'}}
   renderLock()}
-function unlockSlide(u){UI.unlocking=true;const L=$('#lock'),el=L.firstElementChild;
+/* Animation d'ouverture propre à la marque (PRE.intro : {html, ms}), jouée à la connexion, par-dessus le bureau. Un clic la passe. */
+function introPlay(){const I=PRE&&PRE.intro;if(!I||!I.html||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const o=document.createElement('div');o.className='intro';o.setAttribute('aria-hidden','true');o.innerHTML=I.html;document.body.append(o);
+  let gone=false;const end=()=>{if(gone)return;gone=true;o.classList.add('out');setTimeout(()=>o.remove(),700)};const t=setTimeout(end,I.ms||2400);o.addEventListener('click',()=>{clearTimeout(t);end()})}
+function unlockSlide(u){UI.unlocking=true;introPlay();const L=$('#lock'),el=L.firstElementChild;
   setTimeout(()=>{UI.locked=false;UI.pin='';UI.last=Date.now();if(u!==S.me)doSwitch(u);else render();
     const done=()=>{if(!UI.unlocking)return;UI.unlocking=false;document.body.classList.remove('unlocking');if(!UI.locked)L.innerHTML=''};
     if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches){done()}else{
