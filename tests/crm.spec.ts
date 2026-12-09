@@ -41,6 +41,8 @@ test('la palette ⌘K s\'ouvre et trouve un contact', async ({ page }) => {
 
 test('les données survivent au rechargement', async ({ page }) => {
   await openUnlocked(page, '/app', 'ine') // changer de membre enregistre l'état
+  // Le résumé « Votre journée » s'enregistre ~1,2 s après le déverrouillage : on l'attend pour comparer un état stable.
+  await page.waitForFunction(() => (JSON.parse(localStorage.getItem('crmos-master-v2') || '{}').notifs || []).some((n: any) => String(n.key || '').startsWith('dg-')))
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('crmos-master-v2') || 'null'))
   expect(before?.me).toBe('ine')
   await page.reload()
