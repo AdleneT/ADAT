@@ -18,9 +18,14 @@ export function buildCrm(){
   return shell.replace('<!--@styles-->',()=>css).replace('<!--@scripts-->',()=>js);
 }
 
+/** Manifeste d'appli installable (écran d'accueil, plein écran, hors ligne via /adat-sw.js). */
+export function manifest(name,short,start){return JSON.stringify({name,short_name:short.slice(0,12),start_url:start,scope:start,id:start,display:'standalone',background_color:'#eef0f4',theme_color:'#eef0f4',lang:'fr',
+  icons:[{src:'/pwa/icon-192.png',sizes:'192x192',type:'image/png'},{src:'/pwa/icon-512.png',sizes:'512x512',type:'image/png'},{src:'/pwa/icon-maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]},null,1)}
+
 if(import.meta.url===`file://${process.argv[1]}`){
   const out=buildCrm();
   mkdirSync(join(ROOT,'public/app'),{recursive:true});
   writeFileSync(join(ROOT,'public/app/index.html'),out);
+  writeFileSync(join(ROOT,'public/app/manifest.webmanifest'),manifest('ADAT','ADAT','/app'));
   console.log(`public/app/index.html (${Math.round(out.length/1024)} Ko)`);
 }

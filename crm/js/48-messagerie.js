@@ -11,7 +11,7 @@ function openConv(id){UI.clist=false;let o=UI.open.find(x=>x.id===id);if(!o){o={
 function closeConv(id){UI.open=UI.open.filter(x=>x.id!==id);renderChat()}
 const REPLIED=new Set();
 const REPLIES=['Noté, merci !','Parfait, je regarde ça.','Top, dis-moi si tu as besoin de moi.','Bien reçu.'];
-function sendMsg(id,t){thread(id).m.push({w:S.me,t});save();renderChat();
+function sendMsg(id,t){thread(id).m.push({w:S.me,t});save();renderChat();{const c0=cv(id);mentionNotify(t,'Message'+(c0?' · '+c0.nom:''),null)}
   const c=cv(id);const who=c&&c.other?c.other:TEAM.find(x=>x.id!==S.me).id;
   if(!REPLIED.has(id)){REPLIED.add(id);setTimeout(()=>{thread(id).m.push({w:who,t:REPLIES[REPLIED.size%REPLIES.length]});const o=UI.open.find(x=>x.id===id);if(!o||o.min)thread(id).u=(thread(id).u||0)+1;save();renderChat()},1400)}}
 function renderChat(){const bar=$('#cbar');const tu=totalUnread();const CV=convs();
@@ -25,6 +25,6 @@ function renderChat(){const bar=$('#cbar');const tu=totalUnread();const CV=convs
       el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const inp=el.querySelector('input');const t=inp.value.trim();if(!t)return;inp.value='';sendMsg(o.id,t)});
       el.addEventListener('focusin',()=>{if(thread(o.id).u){thread(o.id).u=0;save();renderChat()}});bar.append(el)}
     el.style.order=i+1;el.classList.toggle('min',o.min);const u=thread(o.id).u;el.classList.toggle('unr',!!u&&o.min);el.querySelector('.u').innerHTML=u?`<span class="cnt">${u}</span>`:'';
-    const m=el.querySelector('.msgs');let last='';m.innerHTML=thread(o.id).m.map(x=>{const me=x.w===S.me;const hd=!me&&o.id==='grp'&&x.w!==last?`<div class="who">${esc(tm(x.w).nom)}</div>`:'';last=x.w;return hd+`<div class="bub${me?' me':''}">${esc(x.t)}</div>`}).join('')||'<div class="who">Démarrez la discussion.</div>';m.scrollTop=m.scrollHeight});
+    const m=el.querySelector('.msgs');let last='';m.innerHTML=thread(o.id).m.map(x=>{const me=x.w===S.me;const hd=!me&&o.id==='grp'&&x.w!==last?`<div class="who">${esc(tm(x.w).nom)}</div>`:'';last=x.w;return hd+`<div class="bub${me?' me':''}">${mentionHTML(x.t)}</div>`}).join('')||'<div class="who">Démarrez la discussion.</div>';m.scrollTop=m.scrollHeight});
   L.style.order=0}
 

@@ -24,3 +24,13 @@ td,th{font-variant-numeric:tabular-nums}
 .chip{font-weight:500}
 .chip.st-gagne{color:var(--ok)}.chip.st-perdu{color:var(--bad)}.chip.st-nego,.chip.st-proposition{color:var(--warn)}.chip.st-nouveau,.chip.st-qualifie{color:var(--accent-ink)}
 .toast{max-width:min(520px,calc(100vw - 24px))}
+/* Mentions, palette qui agit, aide clavier */
+.mention{font-weight:600;color:var(--accent-ink)}.bub.me .mention{color:inherit;text-decoration:underline}.mention.me{background:color-mix(in oklab,var(--accent) 16%,transparent);border-radius:4px;padding:0 2px}
+.mpop{position:fixed;z-index:9900;list-style:none;margin:0;padding:4px;min-width:200px;background:var(--glass2);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:var(--hair);border-radius:var(--r-lg)}
+.mpop li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:var(--fs)}.mpop li small{margin-left:auto}
+.mpop li[aria-selected=true]{background:var(--accent);color:#fff}.mpop li[aria-selected=true] small{color:rgba(255,255,255,.85)}
+.pal li.act .plus{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;margin-right:8px;background:var(--soft);font-weight:600}
+.pal li.act.on .plus{background:rgba(255,255,255,.25)}
+.keys-help{padding:20px 22px;max-height:80vh;overflow:auto}.keys-help h3{margin:0 0 12px;font-size:var(--fs-lg)}
+.keys-help dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:0 0 16px;align-items:baseline}.keys-help dd{margin:0;color:var(--ink2);font-size:var(--fs)}
+kbd{font:500 var(--fs-sm)/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;padding:3px 7px;border-radius:6px;background:var(--soft);border:var(--hair);white-space:nowrap}

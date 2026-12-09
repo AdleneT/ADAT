@@ -66,6 +66,15 @@ const config: NextConfig = {
     const crmAll = [...new Set(Object.values(pageHashes).flat())]
     return [
       { source: '/:path*', headers: [...common, { key: 'Content-Security-Policy', value: siteCsp }] },
+      // Service worker du CRM (hors ligne) : jamais en cache, portée racine, peut récupérer les polices.
+      {
+        source: '/adat-sw.js',
+        headers: [
+          noCache,
+          { key: 'Service-Worker-Allowed', value: '/' },
+          { key: 'Content-Security-Policy', value: "default-src 'self'; connect-src 'self' https:" },
+        ],
+      },
       // Le CRM et les démos remplacent la CSP du site ; toujours revalider pour ne jamais servir une version en cache.
       ...['/app', '/app/:path*', '/demos/:path*'].map(source => ({
         source,

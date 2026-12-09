@@ -41,10 +41,9 @@ test('Tableaux : tri, filtre, colonnes masquées et totaux', async ({ page }) =>
   await win.locator('[data-gobj="deal"]').click()
   await expect(win.locator('.grid tbody tr')).toHaveCount(7)
   await expect(win.locator('.grid tfoot')).toContainText('65 200')
-  // Ouvrir une affaire depuis sa ligne
-  await win.locator('.grid tbody tr').first().click()
-  await expect(page.locator('#dock')).toBeAttached()
-  expect(await page.locator('.win').count()).toBeGreaterThanOrEqual(2)
+  // Ouvrir une affaire depuis la première colonne
+  await win.locator('td[data-gcell="0:0"]').click()
+  await expect(page.locator('.win')).toHaveCount(2)
   expect(errors).toEqual([])
 })
 
