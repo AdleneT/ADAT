@@ -4,11 +4,15 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "crm": "node scripts/build-crm.mjs && node scripts/build-demos.mjs",
+    "predev": "npm run crm",
     "dev": "next dev",
+    "prebuild": "npm run crm",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "demos": "node scripts/build-demos.mjs"
+    "demos": "npm run crm",
+    "test": "playwright test"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -26,6 +30,8 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/matter-js": "^0.20.2",
     "@types/node": "^26.6.11",

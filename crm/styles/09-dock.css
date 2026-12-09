@@ -1,0 +1,7 @@
+/* Dock */
+.dock{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:8px;padding:7px 9px;background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:.5px solid var(--line);border-radius:22px;z-index:8000;max-width:calc(100vw - 100px);overflow-x:auto}
+body.nodock .dock{display:none}
+.dock button{border:0;background:none;padding:0;position:relative;flex:none}
+.dock .ic{width:46px;height:46px;border-radius:13px;transition:transform .15s}
+.dock button:hover .ic{transform:scale(1.08)}
+.dock button.open::after{content:"";position:absolute;bottom:-5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ink);opacity:.6}

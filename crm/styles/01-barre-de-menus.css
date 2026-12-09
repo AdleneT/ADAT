@@ -1,0 +1,17 @@
+/* Barre de menus */
+.mb{position:fixed;inset:0 0 auto 0;height:30px;display:flex;align-items:center;gap:2px;padding:0 8px;background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);z-index:9000;font-size:13px}
+.mb .m{border:0;background:none;padding:3px 10px;border-radius:7px;height:24px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.mb .m.brand{overflow:hidden;text-overflow:ellipsis;max-width:34vw;font-weight:700;display:block}
+.mb .m[aria-expanded=true],.mb .m:hover{background:var(--soft)}
+.mb .m svg{width:15px;height:15px}
+.mb .m .av{width:18px;height:18px;font-size:8.5px}
+.mb .sp{flex:1}.mb .clk{padding:0 8px;white-space:nowrap}
+.menu{position:fixed;top:32px;min-width:250px;background:var(--glass2);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:.5px solid var(--line);border-radius:12px;padding:5px;z-index:9100}
+.menu button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;padding:6px 10px;border-radius:7px;text-align:left}
+.menu button span{flex:1}
+.menu button:hover:not(:disabled){background:var(--accent);color:#fff}
+.menu button:disabled{opacity:.38;cursor:default}
+.menu kbd{font:12px inherit;opacity:.6}
+.menu .ck{width:14px;text-align:center}
+.menu hr{border:0;border-top:.5px solid var(--line);margin:4px 8px}
+.menu .lab{font-size:11.5px;color:var(--ink2);padding:6px 10px 2px}
