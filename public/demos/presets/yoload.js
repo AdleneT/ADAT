@@ -7,6 +7,8 @@ const GITDATA={
 };
 window.ADAT_PRESET={
   key:'adat-yoload-v7',
+  /* Cloud ADAT (Supabase, projet « ADAT », Francfort). Clé publishable : publique par nature, l'accès est protégé par les règles RLS de supabase/schema.sql. */
+  cloud:{url:'https://ibxcmskqmmqgjvjtkzic.supabase.co',key:'sb_publishable_Q3f44hELoWP4zJuW2avULQ_QNWuz4k0',ws:'yoload'},
   css:`.demo{display:none}`,
   title:'YOLOAD · CRM ADAT',
   team:[{nom:'Youssouph',job:'CTO'},{nom:'Loïc',job:'CTT'},{nom:'Adlene',job:'DA'},{nom:'Ewan',job:'Alternant'}],
