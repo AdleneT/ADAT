@@ -5,6 +5,13 @@ import type { NextConfig } from 'next'
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Toujours revalider le CRM et les démos : sinon le navigateur peut garder une ancienne version en cache.
+  async headers() {
+    return ['/app', '/app/:path*', '/demos/:path*'].map(source => ({
+      source,
+      headers: [{ key: 'Cache-Control', value: 'no-cache, must-revalidate' }],
+    }))
+  },
   async rewrites() {
     return [
       { source: '/app', destination: '/app/index.html' },
