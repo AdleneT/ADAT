@@ -2,44 +2,45 @@
    Démo de prospection construite sur l'instance YOLOAD (suivi des dossiers par avancement, jalons, feuille de route),
    sans aucune donnée YOLOAD ni Supabase : tout tourne dans le navigateur. Clients, dossiers, équipe et montants sont FICTIFS. */
 window.ADAT_PRESET={
-  key:'adat-demo-cahn-wilson-v2',
+  key:'adat-demo-cahn-wilson-v3',
   metier:'avocats',
   title:'Cahn Wilson · CRM sur mesure ADAT',
-  fonts:'https://fonts.googleapis.com/css2?family=Marcellus&display=swap',
-  css:`:root{--cw-nuit:#1c2638;--cw-pierre:#e5e1de;--cw-champagne:#c9b58f;--cw-filet:rgba(168,138,92,.38);--accent:#1c2638}
-.lock{background:light-dark(rgba(236,231,224,.50),rgba(10,14,22,.55));backdrop-filter:blur(18px) saturate(120%);-webkit-backdrop-filter:blur(18px) saturate(120%)}
+  fonts:'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap',
+  css:`:root{--cw-d:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif;--cw-filet:light-dark(rgba(0,0,0,.14),rgba(255,255,255,.16));--accent:light-dark(#0b0b0b,#f4f4f4)!important;--accent-ink:var(--ink);--ok:light-dark(#111,#ededed);--warn:light-dark(#7c7c7c,#a3a3a3);--bad:#b3261e}
+.lock{background:light-dark(rgba(255,255,255,.55),rgba(0,0,0,.6));backdrop-filter:blur(18px) grayscale(1);-webkit-backdrop-filter:blur(18px) grayscale(1)}
 .lockin{width:min(380px,100%);gap:16px}
-.lock .lb2{order:-1;font-family:'Marcellus',Georgia,serif;font-weight:400;font-size:30px;letter-spacing:.34em;text-transform:uppercase;margin:0 0 6px;padding-left:.34em;display:grid;justify-items:center;gap:12px}
-.lock .lb2::before{content:'';width:44px;height:1px;background:var(--cw-champagne);order:2}
-.lock .lb2::after{content:'Avocats · Barreau de Paris';order:3;font-family:Inter,system-ui,sans-serif;font-size:11px;letter-spacing:.26em;color:var(--ink2);padding-left:.26em}
-.lock .lt{font-weight:200;font-size:58px}
-.lusers .av{width:48px;height:48px}.lusers button.on .av{outline:1px solid var(--cw-champagne);outline-offset:4px}
-.keys button{border:.5px solid var(--cw-filet)!important;background:light-dark(rgba(255,255,255,.45),rgba(255,255,255,.05))!important}
-.mb{background:light-dark(rgba(22,29,43,.80),rgba(10,13,20,.72));color:#efe9df;border-bottom:.5px solid rgba(201,181,143,.25)}
-.mb .m{color:inherit}.mb .m[aria-expanded=true],.mb .m:hover{background:rgba(255,255,255,.10)}
-.mb .m.brand{font-family:'Marcellus',Georgia,serif;font-weight:400;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#f3ead9}
-.win{border-radius:14px;background:light-dark(rgba(250,248,244,.84),rgba(18,24,36,.86));border:.5px solid var(--cw-filet)}
+.lock .lb2{order:-1;font-family:var(--cw-d);font-weight:500;font-size:28px;letter-spacing:.42em;text-transform:uppercase;margin:0 0 6px;padding-left:.42em;display:grid;justify-items:center;gap:14px}
+.lock .lb2::before{content:'';width:36px;height:1px;background:var(--ink);order:2}
+.lock .lb2::after{content:'Avocats · Barreau de Paris';order:3;font-size:10.5px;font-weight:400;letter-spacing:.3em;color:var(--ink2);padding-left:.3em}
+.lock .lt{font-family:var(--cw-d);font-weight:300;font-size:60px;letter-spacing:-.02em}
+.lusers .av{width:48px;height:48px}.lusers button.on .av{outline:1px solid var(--ink);outline-offset:4px}
+.keys button{border:.5px solid var(--cw-filet)!important;background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.05))!important;font-family:var(--cw-d);font-weight:300}
+.mb{background:#0b0b0b;color:#fff;border-bottom:.5px solid rgba(255,255,255,.12)}
+.mb .m{color:inherit}.mb .m[aria-expanded=true],.mb .m:hover{background:rgba(255,255,255,.12)}
+.mb .m.brand{font-family:var(--cw-d);font-weight:500;font-size:12px;letter-spacing:.36em;text-transform:uppercase}
+.win{border-radius:12px;background:light-dark(rgba(255,255,255,.9),rgba(12,12,12,.9));border:.5px solid var(--cw-filet)}
 .wbar{box-shadow:inset 0 -.5px 0 var(--cw-filet)}
-.wbar h2{font-family:'Marcellus',Georgia,serif;font-weight:400;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
-.dots button{background:light-dark(rgba(28,38,56,.16),rgba(255,255,255,.18))!important;transition:background .15s}
-.wbar:hover .dots .x{background:#c25a4e!important}.wbar:hover .dots .n{background:#c9a13f!important}.wbar:hover .dots .z{background:#5e8a5c!important}
+.wbar h2{font-family:var(--cw-d);font-weight:500;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink)}
+.dots button{background:light-dark(rgba(0,0,0,.16),rgba(255,255,255,.2))!important;transition:background .15s}
+.wbar:hover .dots button{background:var(--ink)!important}
 .wbody{padding-top:10px}
-.wg{border-radius:18px;background:light-dark(rgba(250,248,244,.66),rgba(18,24,36,.62));border:.5px solid var(--cw-filet)}
-.wg h3{font-family:'Marcellus',Georgia,serif;font-weight:400;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
-.dock{background:light-dark(rgba(250,248,244,.55),rgba(14,19,30,.6));border:.5px solid var(--cw-filet);border-radius:22px}
-.ic.app{background:linear-gradient(160deg,#2c3a52 0%,#1c2638 55%,#121927 100%)!important;box-shadow:inset 0 0 0 .5px rgba(201,181,143,.55),inset 0 1px 0 rgba(255,255,255,.16)!important}
-.ic.app svg{stroke:#e6d6b6!important;stroke-width:1.6!important}
-.icon .gl path[opacity=".45"]{fill:#9c7f53}.icon .gl path[opacity=".88"]{fill:#c8ab7c;opacity:1}
-.icon .gl text{fill:#1c2638;font-family:'Marcellus',Georgia,serif;font-weight:400;letter-spacing:.06em}.icon .gl path[fill="#fff"]{fill:#1c2638}
-.btn.p{background:light-dark(#1c2638,#c9b58f);color:light-dark(#f3ead9,#141a26)}
-.kpi b{font-weight:500;letter-spacing:-.01em}
-.avdj{border-color:var(--cw-filet)}.avdj b{font-family:'Marcellus',Georgia,serif;font-weight:400}
+.wg{border-radius:16px;background:light-dark(rgba(255,255,255,.74),rgba(10,10,10,.66));border:.5px solid var(--cw-filet)}
+.wg h3{font-family:var(--cw-d);font-weight:500;font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink)}
+.dock{background:light-dark(rgba(255,255,255,.6),rgba(10,10,10,.6));border:.5px solid var(--cw-filet);border-radius:20px}
+.ic.app{background:light-dark(#0b0b0b,#f4f4f4)!important;box-shadow:inset 0 0 0 .5px light-dark(rgba(255,255,255,.18),rgba(0,0,0,.2))!important}
+.ic.app svg{stroke:light-dark(#fff,#0b0b0b)!important;stroke-width:1.5!important;filter:none!important}
+.icon .gl path[opacity=".45"]{fill:light-dark(#9a9a9a,#5c5c5c)}.icon .gl path[opacity=".88"]{fill:light-dark(#1a1a1a,#e8e8e8);opacity:1}
+.icon .gl text{fill:light-dark(#fff,#0b0b0b);font-family:var(--cw-d);font-weight:500;letter-spacing:.1em}.icon .gl path[fill="#fff"]{fill:light-dark(#fff,#0b0b0b)}
+.btn.p{background:var(--accent);color:light-dark(#fff,#0b0b0b)}
+.kpi b,.avcalc b{font-family:var(--cw-d);font-weight:400;letter-spacing:-.01em}
+.avdj{border-color:var(--cw-filet)}.avdj b{font-family:var(--cw-d);font-weight:400}
 .pcard,.kpi{border-color:var(--cw-filet)!important}
-.postit{background:light-dark(#f8f4ec,#1d2433)!important;color:var(--ink);border:.5px solid var(--cw-filet);border-radius:8px;box-shadow:inset 0 2px 0 #c9b58f}`,
-  team:[{nom:'Antoine',job:'Associé',c:'#1c2638'},{nom:'Claire',job:'Associée',c:'#8a6d45'},{nom:'Julien',job:'Collaborateur',c:'#3d5a80'},{nom:'Margaux',job:'Juriste',c:'#6b7a8f'}],
-  walls:{cahnwilson:['Colonnade','url("/assets/cahn-wilson-fond.jpg") center/cover no-repeat,#d9d2c9'],
-    nuit:['Colonnade de nuit','url("/assets/cahn-wilson-nuit.jpg") center/cover no-repeat,#0f1420'],
-    pierre:['Pierre','radial-gradient(110% 90% at 85% 0%,light-dark(#efebe7,#1c2230) 0%,transparent 60%),radial-gradient(90% 80% at 0% 100%,light-dark(#dcd6d0,#141a26) 0%,transparent 55%),light-dark(#e5e1de,#10141c)']},
+.postit{background:light-dark(#fff,#141414)!important;color:var(--ink);border:.5px solid var(--cw-filet);border-radius:6px;box-shadow:inset 0 2px 0 var(--ink)}
+.av,.postit .pc{filter:grayscale(1)}`,
+  team:[{nom:'Antoine',job:'Associé',c:'#111111'},{nom:'Claire',job:'Associée',c:'#4a4a4a'},{nom:'Julien',job:'Collaborateur',c:'#6e6e6e'},{nom:'Margaux',job:'Juriste',c:'#8c8c8c'}],
+  walls:{cahnwilson:['Colonnade','url("/assets/cahn-wilson-fond.jpg") center/cover no-repeat,#dcdcdc'],
+    nuit:['Colonnade de nuit','url("/assets/cahn-wilson-nuit.jpg") center/cover no-repeat,#050505'],
+    blanc:['Blanc','light-dark(#f4f4f4,#0b0b0b)']},
   rename:{
     mods:{projets:{t:'Dossiers',newL:'Nouveau dossier',for:'Cabinets d’avocats, conseil, tout travail par dossier',d:'Dossiers par client, jalons procéduraux, échéances, avancement et temps passé.',fieldL:{t:'Intitulé du dossier',tag:'Objet',budget:'Honoraires prévus HT'}},
       temps:{t:'Diligences',newL:'Nouvelle diligence',fieldL:{desc:'Diligence',proj:'Dossier',rate:'Taux horaire HT'}}},
@@ -89,7 +90,7 @@ window.ADAT_PRESET={
     F({type:'postit',name:'Post-it',text:'Term sheet bancaire : relire la clause de retour à meilleure fortune',color:'bleu'});
     TEAM.slice(1).forEach(t=>{F({type:'folder',name:'Mes dossiers',owner:t.id});F({type:'smart',name:'Échéances en retard',rule:'late',owner:t.id});F({type:'postit',name:'Post-it',owner:t.id,text:'Bienvenue '+t.nom+' ! Ce bureau est le vôtre : fond, couleurs et widgets se règlent dans Réglages.',color:'bleu'})});
     const P=(w)=>DEF_PREFS(Object.assign({wall:'cahnwilson',theme:'light'},w));
-    Object.assign(s,{brand:'Cahn Wilson',accent:'#1c2638',c,deals,tasks,events,docs,desk,seq:{devis:20,facture:143},goal:180000,
+    Object.assign(s,{brand:'Cahn Wilson',accent:'#0b0b0b',c,deals,tasks,events,docs,desk,seq:{devis:20,facture:143},goal:180000,
       prefs:{cam:P({widgets:['delais','audiences','projets','monTemps'],favs:[c[0].id,c[2].id,c[1].id]}),hug:P({widgets:['delais','projets','audiences']}),ine:P({wall:'nuit',theme:'dark',widgets:['delais','monTemps','projets']}),mal:P({widgets:['delais','tasks','invoices']})}});
     const ago=h=>new Date(Date.now()-h*36e5).toISOString();
     s.inbox=[{id:uid(),cid:c[0].id,ch:'mail',subj:'Réunion des créanciers · documents',unread:1,m:[{w:'out',t:'Madame,\n\nVous trouverez ci-joint l’ordre du jour de la réunion de jeudi et le projet de plan d’affaires révisé.\n\nBien à vous,\nAntoine',at:ago(26),by:'cam',st:'read'},{w:'in',t:'Bonjour Maître,\n\nMerci. Le prêteur subordonné demande un appel préalable. Seriez-vous disponible demain à 9 h ?\n\nHélène Garnier',at:ago(2)}]},

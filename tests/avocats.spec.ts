@@ -6,7 +6,7 @@ test('démo Cahn Wilson : délais calculés, conflit détecté, bordereau de pi�
   await openUnlocked(page, '/demos/cahn-wilson/')
   // Délai en mois qui tombe un samedi : prorogé au lundi (art. 642 CPC).
   const due = await page.evaluate(() => {
-    const S = JSON.parse(localStorage.getItem('adat-demo-cahn-wilson-v2') || '{}')
+    const S = JSON.parse(localStorage.getItem('adat-demo-cahn-wilson-v3') || '{}')
     return (S.gm.delais as { due: string }[]).every(d => /^\d{4}-\d\d-\d\d$/.test(d.due))
   })
   expect(due).toBeTruthy()
