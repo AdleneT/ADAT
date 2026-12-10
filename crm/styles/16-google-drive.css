@@ -1,0 +1,16 @@
+/* ----- Google Drive : bloc d'un dossier relié ----- */
+.gdh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.gdlink{border:0;background:none;padding:0;font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink2);text-decoration:underline;text-underline-offset:2px}
+.gdbox{border:.5px solid var(--line);border-radius:14px;padding:12px}
+.gdbox>p{margin:0 0 10px;font-size:13px;color:var(--ink2)}
+.gdform{grid-template-columns:1fr;margin-bottom:8px}
+.gdrow{display:flex;gap:8px;align-items:center}
+.gdpath{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin-bottom:8px}
+.gdpath button{border:0;background:none;padding:0;color:var(--ink2);text-decoration:underline;text-underline-offset:2px}
+.gdpath span{color:var(--ink2)}
+.gdfiles a.row{color:inherit;text-decoration:none}
+.gdbox .row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gdbox .row small{flex:none;color:var(--ink2);white-space:nowrap}
+.gdk{font-style:normal;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);border:.5px solid var(--line);border-radius:6px;padding:1px 6px;margin-right:8px}
+.gderr{color:var(--bad)}
+.gdbox a.btn{color:inherit}
