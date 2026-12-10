@@ -1,12 +1,12 @@
-/* Démo « CABINET AL ASLI » : cabinet d'avocats d'affaires spéciales (prévention, procédures collectives, reprises, contentieux).
+/* Démo « CABINET EL ASLI » : cabinet d'avocats d'affaires spéciales (prévention, procédures collectives, reprises, contentieux).
    Démo de prospection construite sur l'instance YOLOAD (suivi des dossiers par avancement, jalons, feuille de route),
    sans aucune donnée YOLOAD ni Supabase : tout tourne dans le navigateur. Clients, dossiers, équipe et montants sont FICTIFS. */
 window.ADAT_PRESET={
-  key:'adat-demo-cabinet-al-asli-v1',
+  key:'adat-demo-cabinet-el-asli-v1',
   metier:'avocats',
   /* Mode clair seul et fond de la marque : pas de personnalisation (demande de Rade, 9 déc. 2026). */
-  fixed:{theme:'light',wall:'alasli',accent:'#0b0b0b'},
-  title:'CABINET AL ASLI · CRM sur mesure ADAT',
+  fixed:{theme:'light',wall:'elasli',accent:'#0b0b0b'},
+  title:'CABINET EL ASLI · CRM sur mesure ADAT',
   fonts:'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap',
   css:`:root{--solid:light-dark(#fff,#0b0b0b);--cw-d:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif;--cw-filet:light-dark(rgba(0,0,0,.14),rgba(255,255,255,.16));--accent:light-dark(#0b0b0b,#f4f4f4)!important;--accent-ink:var(--ink);--ok:light-dark(#111,#ededed);--warn:light-dark(#7c7c7c,#a3a3a3);--bad:#b3261e}
 .lock{background:light-dark(rgba(255,255,255,.55),rgba(0,0,0,.6));backdrop-filter:blur(18px) grayscale(1);-webkit-backdrop-filter:blur(18px) grayscale(1)}
@@ -56,9 +56,9 @@ window.ADAT_PRESET={
 @keyframes aaUp{from{transform:translateY(108%)}to{transform:none}}
 @keyframes aaRule{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes aaSub{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}`,
-  intro:{ms:2900,html:'<div class="aa-intro"><div class="aa-top">Cabinet</div><div class="aa-name"><span>A</span><span>L</span><span class="aa-sp"></span><span>A</span><span>S</span><span>L</span><span>I</span></div><div class="aa-rule"></div><div class="aa-sub">Avocats · Barreau de Paris</div></div>'},
+  intro:{ms:2900,html:'<div class="aa-intro"><div class="aa-top">Cabinet</div><div class="aa-name"><span>E</span><span>L</span><span class="aa-sp"></span><span>A</span><span>S</span><span>L</span><span>I</span></div><div class="aa-rule"></div><div class="aa-sub">Avocats · Barreau de Paris</div></div>'},
   team:[{nom:'Antoine',job:'Associé',c:'#111111'},{nom:'Claire',job:'Associée',c:'#4a4a4a'},{nom:'Julien',job:'Collaborateur',c:'#6e6e6e'},{nom:'Margaux',job:'Juriste',c:'#8c8c8c'}],
-  walls:{alasli:['Colonnade','url("/assets/al-asli-fond.jpg") center/cover no-repeat,#dcdcdc']},
+  walls:{elasli:['Colonnade','url("/assets/el-asli-fond.jpg") center/cover no-repeat,#dcdcdc']},
   rename:{
     mods:{projets:{t:'Dossiers',newL:'Nouveau dossier',for:'Cabinets d’avocats, conseil, tout travail par dossier',d:'Dossiers par client, jalons procéduraux, échéances, avancement et temps passé.',fieldL:{t:'Intitulé du dossier',tag:'Objet',budget:'Honoraires prévus HT'}},
       temps:{t:'Diligences',newL:'Nouvelle diligence',fieldL:{desc:'Diligence',proj:'Dossier',rate:'Taux horaire HT'}}},
@@ -107,8 +107,8 @@ window.ADAT_PRESET={
     F({type:'postit',name:'Post-it',text:'Appeler l’administrateur judiciaire avant 11 h',color:'jaune'});
     F({type:'postit',name:'Post-it',text:'Term sheet bancaire : relire la clause de retour à meilleure fortune',color:'bleu'});
     TEAM.slice(1).forEach(t=>{F({type:'folder',name:'Mes dossiers',owner:t.id});F({type:'smart',name:'Échéances en retard',rule:'late',owner:t.id});F({type:'postit',name:'Post-it',owner:t.id,text:'Bienvenue '+t.nom+' ! Ce bureau est le vôtre : fond, couleurs et widgets se règlent dans Réglages.',color:'bleu'})});
-    const P=(w)=>DEF_PREFS(Object.assign({wall:'alasli',theme:'light'},w));
-    Object.assign(s,{brand:'CABINET AL ASLI',accent:'#0b0b0b',c,deals,tasks,events,docs,desk,seq:{devis:20,facture:143},goal:180000,
+    const P=(w)=>DEF_PREFS(Object.assign({wall:'elasli',theme:'light'},w));
+    Object.assign(s,{brand:'CABINET EL ASLI',accent:'#0b0b0b',c,deals,tasks,events,docs,desk,seq:{devis:20,facture:143},goal:180000,
       prefs:{cam:P({widgets:['delais','audiences','projets','monTemps'],favs:[c[0].id,c[2].id,c[1].id]}),hug:P({widgets:['delais','projets','audiences']}),ine:P({widgets:['delais','monTemps','projets']}),mal:P({widgets:['delais','tasks','invoices']})}});
     const ago=h=>new Date(Date.now()-h*36e5).toISOString();
     s.inbox=[{id:uid(),cid:c[0].id,ch:'mail',subj:'Réunion des créanciers · documents',unread:1,m:[{w:'out',t:'Madame,\n\nVous trouverez ci-joint l’ordre du jour de la réunion de jeudi et le projet de plan d’affaires révisé.\n\nBien à vous,\nAntoine',at:ago(26),by:'cam',st:'read'},{w:'in',t:'Bonjour Maître,\n\nMerci. Le prêteur subordonné demande un appel préalable. Seriez-vous disponible demain à 9 h ?\n\nHélène Garnier',at:ago(2)}]},
@@ -118,7 +118,7 @@ window.ADAT_PRESET={
     'cam-hug':{u:1,m:[{w:'hug',t:'Tu peux relire l’offre améliorée d’Arcadie avant envoi à l’administrateur ?'}]},'cam-ine':{u:0,m:[{w:'ine',t:'Dire à l’expert Orsini : premier jet dans le dossier.'}]}},
   after(s,{uid,dPlus}){
     s.mods.projets=true;s.mods.temps=true;s.mods.delais=true;s.mods.conflits=true;s.mods.pieces=true;
-    s.co=Object.assign(s.co||{},{rs:'CABINET AL ASLI',forme:'Société d’avocats',adr:'19, avenue du Président Wilson',cp:'75116',ville:'Paris',rate:450});
+    s.co=Object.assign(s.co||{},{rs:'CABINET EL ASLI',forme:'Société d’avocats',adr:'19, avenue du Président Wilson',cp:'75116',ville:'Paris',rate:450});
     const c=s.c,J=(t,d,u,done)=>({t,d:d==null?'':dPlus(d),u:u||'',done:!!done,dd:''});
     const P=o=>Object.assign({id:uid(),st:'run',phase:'analyse',budget:0,note:'',created:dPlus(-30),kpis:[]},o);
     const meridien=P({t:'Conciliation · Méridien',cid:c[0].id,tag:'Renégociation de la dette bancaire (38 M€)',u:'cam',phase:'procedure',start:dPlus(-40),end:dPlus(35),budget:85000,
