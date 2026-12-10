@@ -8,5 +8,5 @@ let wheelAcc=0,wheelT=0;
 addEventListener('wheel',e=>{if(UI.locked||e.target.closest('.win,.wcol,.menu,.nc,.cbar,.dock'))return;if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;wheelAcc+=e.deltaX;clearTimeout(wheelT);wheelT=setTimeout(()=>wheelAcc=0,220);
   if(wheelAcc>120){wheelAcc=0;goDesk(UI.desk+1,1)}else if(wheelAcc<-120){wheelAcc=0;goDesk(UI.desk-1,-1)}},{passive:true});
 let tsx=null;addEventListener('touchstart',e=>{if(e.target.closest('.win,.wcol,.dock,.cbar,.postit,.icon'))return tsx=null;tsx=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
-addEventListener('touchend',e=>{if(!tsx)return;const t=e.changedTouches[0],dx=t.clientX-tsx[0],dy=t.clientY-tsx[1];tsx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)goDesk(UI.desk+(dx<0?1:-1),dx<0?1:-1)},{passive:true});
+addEventListener('touchend',e=>{if(!tsx)return;const t=e.changedTouches[0],dx=t.clientX-tsx[0],dy=t.clientY-tsx[1];tsx=null;if(innerWidth<700&&dx>0&&UI.desk===0)return;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)goDesk(UI.desk+(dx<0?1:-1),dx<0?1:-1)},{passive:true});
 

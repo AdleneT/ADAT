@@ -62,7 +62,55 @@ test.describe('téléphone', () => {
     await page.locator('#desk [data-app="contacts"]').tap()
     const w = await page.locator('.win').boundingBox()
     expect(w!.width).toBeGreaterThanOrEqual(389)
-    expect(await page.locator('#dock button:visible').count()).toBeLessThanOrEqual(4)
+    await expect(page.locator('#dock')).toBeHidden()
+    const dockApps = await page.locator('#dock [data-open]').evaluateAll(els => els.map(e => (e as HTMLElement).dataset.open!))
+    const homeApps = await page.locator('#desk [data-app]').evaluateAll(els => els.map(e => (e as HTMLElement).dataset.app!))
+    for (const a of dockApps) expect(homeApps, `l'appli ${a} doit être sur l'accueil`).toContain(a)
     expect(errors).toEqual([])
+  })
+  test('aucune zone ne défile dans les deux axes à la fois (pas de balayage en diagonale)', async ({ page }) => {
+    await openUnlocked(page)
+    const apps = await page.locator('#desk [data-app]').evaluateAll(els => els.map(e => (e as HTMLElement).dataset.app!))
+    for (const app of apps) {
+      await page.locator(`#desk [data-app="${app}"]`).tap()
+      await expect(page.locator('.win').first()).toBeVisible()
+      const both = await page.evaluate(() => [...document.querySelectorAll('.win, .win *')].filter(e => {
+        const s = getComputedStyle(e)
+        return e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(s.overflowX) && e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(s.overflowY)
+      }).map(e => e.className))
+      expect(both, `appli ${app}`).toEqual([])
+      await page.locator('.win .dots .x').first().tap()
+      await expect(page.locator('.win')).toHaveCount(0)
+    }
+  })
+})
+
+test.describe('téléphone : gestes et orientation', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  async function swipe(page: import('@playwright/test').Page, x0: number, x1: number, y: number) {
+    const cdp = await page.context().newCDPSession(page)
+    const pt = (x: number) => [{ x, y }]
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(x0) })
+    for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(x0 + (x1 - x0) * i / 8) })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  }
+  test('balayer à droite ouvre les widgets, à gauche ramène au bureau', async ({ page }) => {
+    const errors = watchErrors(page)
+    await openUnlocked(page)
+    await expect(page.locator('#desk .wcol')).toBeHidden()
+    await swipe(page, 60, 340, 700)
+    await expect(page.locator('#desk .wcol')).toBeVisible()
+    await expect(page.locator('.win')).toHaveCount(0)
+    await page.waitForTimeout(400)
+    await swipe(page, 340, 40, 400)
+    await expect(page.locator('#desk .wcol')).toBeHidden()
+    expect(errors).toEqual([])
+  })
+  test('le paysage affiche une invite à tourner le téléphone', async ({ page }) => {
+    await openUnlocked(page)
+    await page.setViewportSize({ width: 844, height: 390 })
+    const msg = await page.evaluate(() => getComputedStyle(document.body, '::after').content)
+    expect(msg).toContain('Tournez votre téléphone')
+    await expect(page.locator('#desk')).toBeHidden()
   })
 })

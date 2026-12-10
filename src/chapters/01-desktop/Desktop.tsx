@@ -57,8 +57,9 @@ export function PipelineBody({ s }: { s: Sector }) {
 }
 
 export function AgendaBody({ s }: { s: Sector }) {
+  // Fuseau fixé : le serveur (UTC) et le navigateur affichent le même jour, sinon l'hydratation échoue entre minuit et 1 h à Paris.
   const d = new Date()
-  const day = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(d)
+  const day = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }).format(d)
   return (
     <div className="dw-agenda">
       <p className="mono-caps">{day}</p>
