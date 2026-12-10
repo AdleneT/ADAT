@@ -55,7 +55,7 @@ body{overflow:hidden}
 .wcol{display:none}
 body.showw .wcol{display:flex;position:fixed;inset:calc(30px + env(safe-area-inset-top)) 0 0 0;width:auto;z-index:8200;border-radius:0;padding:16px 14px calc(24px + env(safe-area-inset-bottom));background:light-dark(#f2f2f4,#111113)!important;-webkit-backdrop-filter:none;backdrop-filter:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;will-change:transform}
 .desk{touch-action:pan-y}
-.lock{overflow-y:auto;align-items:start}.lockin{padding:8px 0 24px}
+.lock{overflow-y:auto;align-items:start}.lockin{padding:8px 0 24px;gap:12px}.lock .lt{font-size:52px}
 }
 
 /* Téléphone en paysage : refusé. Un écran plein invite à revenir en portrait. */
