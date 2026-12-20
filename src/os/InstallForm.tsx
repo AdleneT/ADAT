@@ -97,6 +97,7 @@ export function InstallForm() {
             <textarea id="lead-message" name="message" rows={3} defaultValue={state?.values?.message} placeholder="Votre activité, vos outils actuels, ce qui vous fait perdre du temps." />
           </label>
         </div>
+        <p className="sysdlg-legal">Ces informations servent uniquement à répondre à votre demande et à préparer la démonstration. Elles sont gardées 3 ans au plus sans suite. Vos droits : <a href="/confidentialite">politique de confidentialité</a>.</p>
         <input type="hidden" name="company" value={ready ? company : ''} />
         <input type="hidden" name="sector" value={ready ? sector : ''} />
         <input type="hidden" name="modules" value={mods.join(', ')} />

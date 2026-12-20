@@ -20,6 +20,7 @@ function cmd(c,el){
   if(/^(del-|stock-del|iv-del|resa-del|rule-del|cf-del|res-del)/.test(c)&&!can('delete')){renderMB();return toast('Votre rôle ne permet pas de supprimer.')}
   if((c.startsWith('mod:'))&&!can('store'))return toast('Votre rôle ne permet pas d’installer des modules.');
   if(c.startsWith('app:'))return openWin(c.slice(4));
+  if(c.startsWith('legal:')){renderMB();return window.open('/'+c.slice(6),'_blank','noopener')}
   if(/^gm-/.test(c)){if(c==='gm-del'&&!can('delete'))return toast('Votre rôle ne permet pas de supprimer.');if(c!=='gm-sel'&&c!=='gm-close'&&!can('write'))return toast('Votre rôle est en lecture seule.');return gmCmd(c,id)}
   if(c==='timer-start'){const desc=($('#tdesc')||{}).value||'',cid=($('#tcid')||{}).value||'';S.timers=S.timers||{};S.timers[S.me]={start:Date.now(),desc,cid};save();return render()}
   if(c==='timer-stop'){const T=(S.timers||{})[S.me];if(!T)return;const h=Math.max(.25,Math.round((Date.now()-T.start)/36e5*4)/4);delete S.timers[S.me];save();gmNew('temps',{desc:T.desc||'Temps chronométré',cid:T.cid,h});return toast('Temps enregistré : '+hrsFmt(h)+' (arrondi au quart d’heure).')}
