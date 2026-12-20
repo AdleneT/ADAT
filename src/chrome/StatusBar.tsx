@@ -1,7 +1,9 @@
 'use client'
 // Pied de page en barre d'état : nom de l'OS, modules installés, durée de session, raccourcis.
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useOS, osName } from '@/store/os'
+import { LEGAL_PAGES } from '@/data/legal'
 
 export function StatusBar() {
   const company = useOS((s) => s.company)
@@ -27,7 +29,7 @@ export function StatusBar() {
       <span>ADAT · CRM sur mesure en marque blanche · hébergé en Europe</span>
       <a href="/app/" data-cursor="link">Version marque blanche</a>
       <a href="#installer" data-cursor="link">Contact</a>
-      <span>Mentions légales : à venir</span>
+      {LEGAL_PAGES.map((p) => <Link key={p.href} href={p.href} data-cursor="link">{p.label}</Link>)}
       <span className="statusbar-r">⌘K · 1 à 6 · sudo</span>
     </footer>
   )

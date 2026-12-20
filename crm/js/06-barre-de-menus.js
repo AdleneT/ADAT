@@ -1,6 +1,6 @@
 /* ----- Barre de menus ----- */
 const MENUS={
-  brand:()=>[['À propos de '+S.brand,'about'],['Revoir la visite guidée','tour-start'],null,['Réglages…','app:settings','⌘,']],
+  brand:()=>[['À propos de '+S.brand,'about'],['Revoir la visite guidée','tour-start'],null,['Réglages…','app:settings','⌘,'],null,['Confidentialité','legal:confidentialite'],['Conditions d’utilisation','legal:conditions'],['Règles de la communauté','legal:regles-communaute'],['Mentions légales','legal:mentions-legales']],
   file:()=>[['Nouveau dossier','new-folder','⇧⌘N'],['Nouveau dossier intelligent…','new-smart'],['Nouvelle note','new-note','⌥⌘N'],['Nouveau post-it','new-postit'],['Importer des fichiers…','pick-files'],null,['Nouveau contact','new-contact'],['Nouvelle affaire','new-deal'],['Nouveau devis','new-quote'],null,['Supprimer la sélection','del-sel','⌫',!UI.sel]],
   edit:()=>[[U.length?'Annuler « '+U[U.length-1].label+' »':'Annuler','undo','⌘Z',!U.length],[R.length?'Rétablir « '+R[R.length-1].label+' »':'Rétablir','redo','⇧⌘Z',!R.length],null,['Rechercher…','palette','⌘K']],
   window:()=>[['Bureau précédent','desk-prev','⌃←',UI.desk===0],['Bureau suivant','desk-next','⌃→',UI.desk>=deskCount()-1],['Nouveau bureau','desk-add'],['Déplacer la sélection vers le bureau suivant','desk-move','⌃⇧→',!UI.sel],['Supprimer ce bureau','desk-del','',deskCount()<2],null,['Réduire toutes les fenêtres','min-all'],['Fermer toutes les fenêtres','close-all'],null,...Object.keys(APPS).map(k=>[APPS[k].t,'app:'+k])],
