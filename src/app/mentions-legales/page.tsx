@@ -17,10 +17,10 @@ export default function Page() {
         <p>Le site <a href={SITE_URL}>{SITE_URL.replace('https://', '')}</a>, l’application ADAT accessible sous <code>/app</code> et les espaces clients en marque blanche qui en découlent (ensemble, « ADAT ») sont édités par :</p>
         <dl className="legal-dl">
           <dt>Dénomination</dt><dd><EditorName /></dd>
-          <dt>Forme juridique et capital</dt><dd><Fill v={EDITOR.form} label="forme juridique" />{EDITOR.capital ? <>, au capital de {EDITOR.capital}</> : null}</dd>
+          <dt>Forme juridique et capital</dt><dd><Fill v={EDITOR.form} label="forme juridique" />, au capital de <Fill v={EDITOR.capital} label="montant du capital social" /></dd>
           <dt>Immatriculation</dt><dd>SIREN <Fill v={EDITOR.siren} label="SIREN" />, <Fill v={EDITOR.rcs} label="RCS ou RNE" /></dd>
           <dt>N° de TVA intracommunautaire</dt><dd><Fill v={EDITOR.vat} label="numéro de TVA" /></dd>
-          <dt>Siège</dt><dd><Fill v={EDITOR.address} label="adresse du siège" /></dd>
+          <dt>Siège</dt><dd><Fill v={EDITOR.address} label="adresse du siège (Paris)" /></dd>
           <dt>Contact</dt><dd><Contact />{EDITOR.phone ? <>, {EDITOR.phone}</> : <>, <Fill v={null} label="téléphone" /></>}</dd>
           <dt>Directeur ou directrice de la publication</dt><dd><Fill v={EDITOR.director} label="nom" /></dd>
         </dl>

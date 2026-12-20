@@ -5,18 +5,18 @@ export const LEGAL_DATE = '20 décembre 2026'
 export const LEGAL_DATE_ISO = '2026-12-20'
 
 export const EDITOR = {
-  name: null as string | null, // raison sociale ou nom de l'entrepreneur individuel
-  form: null as string | null, // forme juridique (SAS, SASU, EURL, entrepreneur individuel…)
+  name: 'ADAT YOLOAD' as string | null, // raison sociale ou nom de l'entrepreneur individuel
+  form: 'SAS' as string | null, // forme juridique (SAS, SASU, EURL, entrepreneur individuel…)
   capital: null as string | null, // capital social (sociétés seulement)
   siren: null as string | null, // SIREN, et ville du RCS ou mention RNE
-  rcs: null as string | null,
+  rcs: 'RCS Paris (immatriculation en cours)' as string | null,
   vat: null as string | null, // n° de TVA intracommunautaire
   address: null as string | null, // siège social
-  email: null as string | null, // adresse de contact publique
-  phone: null as string | null,
-  director: null as string | null, // directeur ou directrice de la publication
-  dpoEmail: null as string | null, // adresse pour les demandes RGPD (peut être la même que email)
-  court: null as string | null, // tribunal compétent (ville du siège)
+  email: 'contact@osadat.fr' as string | null, // adresse de contact publique
+  phone: '07 66 16 39 66' as string | null,
+  director: 'Youssouph Camara' as string | null, // directeur ou directrice de la publication
+  dpoEmail: 'contact@osadat.fr' as string | null, // adresse pour les demandes RGPD (peut être la même que email)
+  court: 'Paris' as string | null, // ville du tribunal des activités économiques (ex-tribunal de commerce)
 }
 
 export const SITE_URL = 'https://adat-black.vercel.app'

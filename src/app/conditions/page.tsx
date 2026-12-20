@@ -158,7 +158,7 @@ export default function Page() {
         <p>ADAT peut faire évoluer les Conditions, notamment pour suivre la loi. Les Clients sont prévenus par e-mail au moins trente jours avant l’entrée en vigueur d’une modification qui les concerne. Un Client qui la refuse peut résilier son abonnement sans frais avant cette date. La date de la version en vigueur figure en tête de page.</p>
 
         <h3>27. Droit applicable et litiges</h3>
-        <p>Le Contrat est soumis au droit français. En cas de différend, les parties cherchent une solution amiable pendant trente jours à compter d’une notification écrite. À défaut, tout litige entre professionnels relève de la compétence exclusive du tribunal de commerce de <Fill v={EDITOR.court} label="ville du tribunal compétent" />, y compris en cas de référé ou de pluralité de défendeurs.</p>
+        <p>Le Contrat est soumis au droit français. En cas de différend, les parties cherchent une solution amiable pendant trente jours à compter d’une notification écrite. À défaut, tout litige entre professionnels relève de la compétence exclusive du tribunal des activités économiques de <Fill v={EDITOR.court} label="ville du tribunal compétent" /> (anciennement tribunal de commerce), y compris en cas de référé ou de pluralité de défendeurs.</p>
         <p>Contact : <Contact />.</p>
       </section>
 
