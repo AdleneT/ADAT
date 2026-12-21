@@ -86,6 +86,13 @@ const config: NextConfig = {
       })),
     ]
   },
+  // Ancienne adresse de la démo avocats (Cahn Wilson renommée CABINET AL ASLI le 10 déc. 2026).
+  async redirects() {
+    return [
+      { source: '/demos/cahn-wilson', destination: '/demos/cabinet-al-asli/', permanent: true },
+      { source: '/demos/cahn-wilson/:path*', destination: '/demos/cabinet-al-asli/', permanent: true },
+    ]
+  },
   async rewrites() {
     return [
       { source: '/app', destination: '/app/index.html' },
