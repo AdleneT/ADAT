@@ -86,6 +86,10 @@ const config: NextConfig = {
       })),
     ]
   },
+  async redirects() {
+    // Anciennes adresses de la démo avocats, renommée deux fois.
+    return ['cahn-wilson', 'cabinet-al-asli'].map(old => ({ source: `/demos/${old}/:rest*`, destination: '/demos/cabinet-el-asli/', permanent: false }))
+  },
   async rewrites() {
     return [
       { source: '/app', destination: '/app/index.html' },

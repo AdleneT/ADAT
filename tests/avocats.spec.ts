@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test'
 import { openUnlocked, watchErrors } from './helpers'
 
-test('démo CABINET AL ASLI : délais calculés, conflit détecté, bordereau de pièces', async ({ page }) => {
+test('démo CABINET EL ASLI : délais calculés, conflit détecté, bordereau de pièces', async ({ page }) => {
   const errors = watchErrors(page)
-  await openUnlocked(page, '/demos/cabinet-al-asli/')
+  await openUnlocked(page, '/demos/cabinet-el-asli/')
   // Délai en mois qui tombe un samedi : prorogé au lundi (art. 642 CPC).
   const due = await page.evaluate(() => {
-    const S = JSON.parse(localStorage.getItem('adat-demo-cabinet-al-asli-v1') || '{}')
+    const S = JSON.parse(localStorage.getItem('adat-demo-cabinet-el-asli-v1') || '{}')
     return (S.gm.delais as { due: string }[]).every(d => /^\d{4}-\d\d-\d\d$/.test(d.due))
   })
   expect(due).toBeTruthy()
@@ -29,7 +29,7 @@ test.describe('téléphone', () => {
   test('un toucher ouvre un dossier du bureau, et le mode clair est imposé', async ({ page }) => {
     const errors = watchErrors(page)
     await page.emulateMedia({ colorScheme: 'dark' })
-    await openUnlocked(page, '/demos/cabinet-al-asli/')
+    await openUnlocked(page, '/demos/cabinet-el-asli/')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
     await page.locator('.intro').click().catch(() => {})
     await expect(page.locator('#dock')).toBeHidden()
